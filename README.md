@@ -1,5 +1,7 @@
 # Spring AI RAG Policy Assistant
 
+**[Open the live demo](https://spring-ai-rag-policy-assistant.onrender.com/)**. It runs on a free server that sleeps when idle, so the first visit can take a minute or more. Questions are sent to Google Gemini, so please don't type personal details.
+
 A full-stack app (Spring Boot API and React chat page) that answers banking-policy questions from a set of documents, using retrieval-augmented generation (RAG). By default it runs fully on a local machine, with no API key. It can also run as an online demo that uses Google Gemini.
 
 All policies belong to a fictional "Dunemark Bank". No real bank data is used.
