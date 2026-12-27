@@ -73,14 +73,23 @@ curl -X POST localhost:8080/ask -H "Content-Type: application/json" \
 
 `GET /search?q=...` shows the raw similarity scores. It is for tuning, and is switched off in the online demo.
 
-## Run the online demo version
+## Run the online demo version locally
 
-One Docker image holds the React page and the API. Set `GEMINI_API_KEY` in your terminal first, and never write it to a file in this repo.
+One Docker image holds the React page and the API. You need Docker and a Gemini API key. Never write the key to a file in this repo.
+
+Build the image:
 
 ```bash
 docker build -t policy-assistant .
-docker run --rm --memory 512m -e GEMINI_API_KEY -p 10000:10000 policy-assistant
 ```
+
+Then run it. This asks for your key without showing it on screen:
+
+```zsh
+read -s "GEMINI_API_KEY?Gemini key: " && export GEMINI_API_KEY && docker run --rm --name policy-demo --memory 512m --memory-swap 512m -e GEMINI_API_KEY -p 127.0.0.1:10000:10000 policy-assistant
+```
+
+This `read` syntax is for zsh, the default shell on macOS. In bash, use `read -rsp "Gemini key: " GEMINI_API_KEY` for that part.
 
 Open http://localhost:10000.
 
