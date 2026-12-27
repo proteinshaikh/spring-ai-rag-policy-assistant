@@ -20,7 +20,7 @@ class PolicyController {
     PolicyController(ChatClient chatClient, VectorStore vectorStore) {
         this.chatClient = chatClient;
         this.advisor = QuestionAnswerAdvisor.builder(vectorStore)
-                .searchRequest(SearchRequest.builder().topK(3).build())
+                .searchRequest(SearchRequest.builder().topK(3).similarityThreshold(0.5).build())
                 .build();
     }
 
