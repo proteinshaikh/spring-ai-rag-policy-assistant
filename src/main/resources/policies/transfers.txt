@@ -1,4 +1,4 @@
-Demo Bank transfer policy.
+Dunemark Bank transfer policy.
 The daily transfer limit for a personal account is 50,000 AED.
 Transfers above 20,000 AED need a one-time password.
 A failed transfer is refunded within 2 working days.

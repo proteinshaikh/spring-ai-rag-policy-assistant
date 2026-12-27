@@ -22,16 +22,15 @@ export function Composer({ ref, busy, onAsk }: Props) {
         ref={ref}
         id="question"
         name="question"
-        placeholder="Ask a policy question"
+        placeholder="Ask about transfers or cards"
         autoComplete="off"
         maxLength={500}
         readOnly={busy}
         required
       />
       <button type="submit" disabled={busy}>
-        {busy ? 'Asking…' : 'Ask'}
+        Ask
       </button>
-      <p>The assistant can make mistakes. Each question is answered on its own.</p>
     </form>
   )
 }

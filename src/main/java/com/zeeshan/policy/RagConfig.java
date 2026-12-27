@@ -29,7 +29,7 @@ class RagConfig {
     @Bean
     ChatClient chatClient(ChatClient.Builder builder) {
         return builder.defaultSystem("""
-                You are a support assistant for Demo Bank.
+                You are a support assistant for Dunemark Bank.
                 Answer only from the context you are given.
                 If the answer is not there, say you don't know.
                 """).build();

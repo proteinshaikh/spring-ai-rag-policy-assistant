@@ -2,11 +2,11 @@
 
 A full-stack app (Spring Boot API and React chat page) that answers banking-policy questions from a set of documents, using retrieval-augmented generation (RAG). It runs fully on a local machine, with no API key.
 
-All policies belong to a fictional "Demo Bank". No real bank data is used.
+All policies belong to a fictional "Dunemark Bank". No real bank data is used.
 
 ## Why RAG?
 
-A general language model answers from what it learned in training. Asked to explain a bank transfer limit, the model used here described a limit per single transaction. Demo Bank's policy sets a daily limit instead. This app finds the relevant policy text first and gives it to the model with the question.
+A general language model answers from what it learned in training. Asked to explain a bank transfer limit, the model used here described a limit per single transaction. Dunemark Bank's policy sets a daily limit instead. This app finds the relevant policy text first and gives it to the model with the question.
 
 ## How it works
 

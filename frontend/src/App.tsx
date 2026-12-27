@@ -2,25 +2,20 @@ import { startTransition, useActionState, useEffect, useOptimistic, useRef } fro
 import { askPolicy } from './api'
 import { Composer } from './components/Composer'
 import { ExchangeView } from './components/ExchangeView'
+import { Logo } from './components/Logo'
+import { Topics } from './components/Topics'
 import type { Exchange } from './types'
-
-const EXAMPLES = [
-  'What is the daily transfer limit?',
-  'I lost my card. What should I do?',
-  'What is the mortgage interest rate?',
-]
 
 type Ask = { id: string; question: string }
 
 // An Action: takes the previous chat and one question, returns the new chat.
 async function askAction(chat: Exchange[], { id, question }: Ask): Promise<Exchange[]> {
   const earlier = chat.filter((item) => item.id !== id)
-  const start = performance.now()
   try {
     const { answer, sources } = await askPolicy(question)
-    const seconds = (performance.now() - start) / 1000
-    return [...earlier, { id, question, status: 'answered', answer, sources, seconds }]
-  } catch {
+    return [...earlier, { id, question, status: 'answered', answer, sources }]
+  } catch (error) {
+    console.error('POST /ask failed. Are Spring Boot and Ollama running?', error)
     return [...earlier, { id, question, status: 'failed' }]
   }
 }
@@ -50,33 +45,31 @@ export default function App() {
     inputRef.current?.focus()
   }
 
+  const isStart = shownChat.length === 0
+
   return (
     <div className="app">
       {/* React 19 moves this into the page's <head>. */}
-      <title>{isPending ? 'Checking the policies…' : 'Demo Bank policy assistant'}</title>
+      <title>Help Centre | Dunemark Bank</title>
 
       <header className="top">
-        <h1>Policy assistant</h1>
-        <p>Demo Bank, a fictional bank</p>
+        <p className="brand">
+          <Logo />
+          Dunemark Bank
+        </p>
+        <p className="section">Help Centre</p>
       </header>
 
-      <main className="chat">
-        {shownChat.length === 0 ? (
-          <section className="empty">
-            <h2>Ask about Demo Bank’s transfer and card policies</h2>
-            <p>Answers come from the policy files. Try one of these:</p>
-            <ul>
-              {EXAMPLES.map((example) => (
-                <li key={example}>
-                  <button type="button" onClick={() => ask(example)}>
-                    {example}
-                  </button>
-                </li>
-              ))}
-            </ul>
+      {/* Composer keeps the same place in the tree, so the input keeps its focus. */}
+      <main className={isStart ? 'start' : 'talk'}>
+        {isStart ? (
+          <section className="hero">
+            <h1>How can we help?</h1>
+            <p>Get answers on transfers and cards, straight from our policies.</p>
           </section>
         ) : (
-          <div aria-live="polite">
+          <section className="chat" aria-live="polite">
+            <h1 className="visually-hidden">Your questions</h1>
             {shownChat.map((item) => (
               <ExchangeView
                 key={item.id}
@@ -84,12 +77,18 @@ export default function App() {
                 onRetry={() => ask(item.question, item.id)}
               />
             ))}
-          </div>
+            <div ref={endRef} />
+          </section>
         )}
-        <div ref={endRef} />
+
+        <Composer ref={inputRef} busy={isPending} onAsk={ask} />
+
+        {isStart && <Topics onAsk={ask} />}
       </main>
 
-      <Composer ref={inputRef} busy={isPending} onAsk={ask} />
+      <footer className="legal">
+        Dunemark Bank is a fictional bank. Answers are written by AI and can be wrong.
+      </footer>
     </div>
   )
 }
