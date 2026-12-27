@@ -1,6 +1,6 @@
 # Spring AI RAG Policy Assistant
 
-A Spring Boot API that answers banking-policy questions from a set of documents, using retrieval-augmented generation (RAG). It runs fully on a local machine, with no API key.
+A full-stack app (Spring Boot API and React chat page) that answers banking-policy questions from a set of documents, using retrieval-augmented generation (RAG). It runs fully on a local machine, with no API key.
 
 All policies belong to a fictional "Demo Bank". No real bank data is used.
 
@@ -18,6 +18,7 @@ A general language model answers from what it learned in training. Asked to expl
 ## Tech stack
 
 - Java 25, Spring Boot 4.2, Spring AI 2.1
+- React 19, TypeScript and Vite
 - Ollama, with `qwen3:4b` for answers and `nomic-embed-text` for embeddings
 
 ## Run it
@@ -30,7 +31,17 @@ ollama pull nomic-embed-text
 ./mvnw spring-boot:run
 ```
 
-Then ask a question:
+For the chat page, install Node.js 22.12 or newer, then in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173.
+
+You can also call the API directly:
 
 ```bash
 curl -X POST localhost:8080/ask -H "Content-Type: application/json" \
@@ -58,4 +69,4 @@ curl -X POST localhost:8080/ask -H "Content-Type: application/json" \
 - [ ] Filter out weak matches with a similarity threshold
 - [ ] Automated tests with expected answers
 - [ ] PostgreSQL with pgvector
-- [ ] Chat memory and a simple React UI
+- [ ] Chat memory
