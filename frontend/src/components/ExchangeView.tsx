@@ -23,7 +23,7 @@ export function ExchangeView({ exchange, onRetry }: Props) {
 
         {exchange.status === 'failed' && (
           <div className="failed">
-            <p>We couldn’t get an answer just now. Please try again.</p>
+            <p>{exchange.message}</p>
             <button type="button" onClick={onRetry}>
               Try again
             </button>

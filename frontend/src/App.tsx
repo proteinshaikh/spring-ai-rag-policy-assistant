@@ -1,10 +1,13 @@
 import { startTransition, useActionState, useEffect, useOptimistic, useRef } from 'react'
-import { askPolicy } from './api'
+import { AskError, askPolicy } from './api'
 import { Composer } from './components/Composer'
 import { ExchangeView } from './components/ExchangeView'
 import { Logo } from './components/Logo'
 import { Topics } from './components/Topics'
 import type { Exchange } from './types'
+
+// Set by the Dockerfile. In local mode nothing leaves your computer, so no notice is needed.
+const ONLINE_DEMO = import.meta.env.VITE_ONLINE_DEMO === 'true'
 
 type Ask = { id: string; question: string }
 
@@ -15,8 +18,12 @@ async function askAction(chat: Exchange[], { id, question }: Ask): Promise<Excha
     const { answer, sources } = await askPolicy(question)
     return [...earlier, { id, question, status: 'answered', answer, sources }]
   } catch (error) {
-    console.error('POST /ask failed. Are Spring Boot and Ollama running?', error)
-    return [...earlier, { id, question, status: 'failed' }]
+    console.error('POST /ask failed', error)
+    const message =
+      error instanceof AskError
+        ? error.message
+        : 'We couldn’t get an answer just now. Please try again.'
+    return [...earlier, { id, question, status: 'failed', message }]
   }
 }
 
@@ -49,8 +56,12 @@ export default function App() {
 
   return (
     <div className="app">
-      {/* React 19 moves this into the page's <head>. */}
-      <title>Help Centre | Dunemark Bank</title>
+      <a
+        className="demo-banner"
+        href="https://github.com/proteinshaikh/spring-ai-rag-policy-assistant"
+      >
+        Portfolio demo. Dunemark Bank is not a real bank. Don’t enter personal or account details.
+      </a>
 
       <header className="top">
         <p className="brand">
@@ -87,7 +98,9 @@ export default function App() {
       </main>
 
       <footer className="legal">
-        Dunemark Bank is a fictional bank. Answers are written by AI and can be wrong.
+        Answers are written by AI and can be wrong.
+        {ONLINE_DEMO &&
+          ' Questions are sent to Google Gemini.'}
       </footer>
     </div>
   )

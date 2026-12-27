@@ -41,7 +41,23 @@ button {
 .app {
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.demo-banner {
+  padding: 0.4rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+  text-underline-offset: 0.2em;
+  color: #0e2742;
+  background: var(--sand);
+
+  &:focus-visible {
+    outline-color: #0e2742;
+    outline-offset: -4px;
+  }
 }
 
 .top {

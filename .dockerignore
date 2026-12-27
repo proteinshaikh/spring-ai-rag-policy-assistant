@@ -1,0 +1,25 @@
+# Secrets and private notes
+**/.env
+**/.env.*
+CLAUDE.md
+CLAUDE.local.md
+.claude
+
+# Git and editors
+.git
+.gitignore
+.gitattributes
+.idea
+.vscode
+**/*.iml
+**/.DS_Store
+
+# Built inside the image, never copied in
+target
+**/node_modules
+**/dist
+
+# Not needed to build
+Dockerfile
+.dockerignore
+*.md

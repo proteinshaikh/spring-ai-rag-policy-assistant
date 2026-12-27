@@ -24,7 +24,7 @@ export function Composer({ ref, busy, onAsk }: Props) {
         name="question"
         placeholder="Ask about transfers or cards"
         autoComplete="off"
-        maxLength={500}
+        maxLength={300}
         readOnly={busy}
         required
       />
