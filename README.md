@@ -12,6 +12,7 @@ Spelling mistakes and different date styles are fine.
 
 - `balance`
 - `i want my statments from 3 feb to 9june 2021` (PDF and CSV download)
+- `how much did i spend today and in how many shops`
 - `where did my money go last month`
 - `i want creadit card`
 - `loan of 50000 for 3 years`
@@ -30,6 +31,10 @@ The Apply, Block and Call back buttons return a made-up reference. Nothing is se
 | API key | None | `GEMINI_API_KEY` |
 
 On Gemini's free tier, [Google uses the content to improve its products](https://aistudio.google.com/docs/pricing). Do not type personal or confidential details into the online demo.
+
+### Voice
+
+In Chrome and Safari, press the microphone and ask out loud. The answer is read aloud too. The browser turns speech into text, and it may send your voice to its own speech service (Google for Chrome, Apple for Safari). This is also true in local mode, so type instead if nothing may leave your computer.
 
 ## Why RAG?
 

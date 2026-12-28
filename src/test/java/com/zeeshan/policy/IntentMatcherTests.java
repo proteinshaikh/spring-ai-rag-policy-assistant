@@ -41,6 +41,10 @@ class IntentMatcherTests {
             sallary cam or not                                  | SALARY
             downlod my statmnt                                  | STATEMENT
             wat is the transfr limt                             | POLICY
+            hey i went to these store stoday how much did i spent toady and across how many shop[s | PURCHASES
+            Hey, I went to these stores today. How much did I spend and across how many shops?     | PURCHASES
+            how much did i swipe on my credit card today        | PURCHASES
+            how much did i spend yesterday                      | PURCHASES
             I lost my card. What should I do?                   | BLOCK_CARD
             what is my iban                                     | ACCOUNT_DETAILS
             send 500 to my brother                              | TRANSFER
@@ -68,6 +72,7 @@ class IntentMatcherTests {
     @Test
     void leavesTheRestToTheModel() {
         assertThat(IntentMatcher.match("the shop took the payment twice")).isEmpty();
+        assertThat(IntentMatcher.match("can i call him today")).isEmpty();
         assertThat(IntentMatcher.match("12345")).isEmpty();
     }
 }

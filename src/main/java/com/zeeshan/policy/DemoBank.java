@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -27,6 +28,9 @@ class DemoBank {
 
     /** Money in is positive, money out is negative. */
     record Transaction(LocalDate date, String description, String category, BigDecimal amount, BigDecimal balance) {}
+
+    /** A card payment in a shop. */
+    record Purchase(LocalDate date, String shop, boolean credit, BigDecimal amount) {}
 
     // "AE00" can never be a valid IBAN, so these cannot match a real account.
     enum Account {
@@ -50,6 +54,10 @@ class DemoBank {
     private static final List<String> DINING = List.of("Karak Corner", "Noodle House", "Olive Table");
     private static final List<String> TRANSPORT = List.of("Fuel station", "Metro top-up", "City taxi");
     private static final List<String> SHOPPING = List.of("Home & Co", "Book Nook", "Style Street");
+
+    private static final List<String> CREDIT_CARD_SHOPS = List.of("City Pharmacy", "Burger Yard", "Pixel Electronics",
+            "Date & Honey", "Green Garden Cafe", "Sports Corner", "Little Bookshop", "Sweet Bakery");
+    private static final Set<String> SHOP_CATEGORIES = Set.of("Groceries", "Dining", "Transport", "Shopping", "Travel");
 
     private final Clock clock;
     private volatile History history;
@@ -98,10 +106,33 @@ class DemoBank {
         return transactions(Account.SALARY).stream().filter(t -> t.category().equals("Salary")).toList();
     }
 
+    /**
+     * Payments with both cards. The debit card takes money from the salary account. Credit card
+     * payments are separate, because that money only leaves the account when the bill is paid.
+     */
+    List<Purchase> purchases(DateRange range) {
+        var result = new ArrayList<Purchase>();
+        for (var t : transactions(Account.SALARY, range)) {
+            if (SHOP_CATEGORIES.contains(t.category())) {
+                result.add(new Purchase(t.date(), t.description(), false, t.amount().negate()));
+            }
+        }
+        for (var day = range.from(); !day.isAfter(range.to()); day = day.plusDays(1)) {
+            var random = new Random(day.toEpochDay() * 31);
+            var shops = new ArrayList<>(CREDIT_CARD_SHOPS);
+            int visits = 2 + random.nextInt(2);
+            for (int i = 0; i < visits; i++) {
+                result.add(new Purchase(day, shops.remove(random.nextInt(shops.size())), true,
+                        BigDecimal.valueOf(random.nextInt(800, 6_000), 2)));
+            }
+        }
+        return result;
+    }
+
     private static History generate(LocalDate today) {
         var salary = new ArrayList<Transaction>();
         var savings = new ArrayList<Transaction>();
-        add(salary, OPENED, "Opening deposit", "Deposit", 18_000);
+        add(salary, OPENED, "Opening deposit", "Deposit", 30_000);
         for (var month = YearMonth.from(OPENED); !month.atDay(1).isAfter(today); month = month.plusMonths(1)) {
             var random = new Random(month.getYear() * 100L + month.getMonthValue());
             int years = month.getYear() - OPENED.getYear();
@@ -125,6 +156,10 @@ class DemoBank {
             }
             add(salary, month.atDay(14), "ATM withdrawal", "Cash", -500);
             add(salary, month.atDay(20), pick(random, SHOPPING), "Shopping", -spend(random, 100, 500));
+            for (int day = 1; day <= month.lengthOfMonth(); day++) {
+                var daily = new Random(month.atDay(day).toEpochDay());
+                add(salary, month.atDay(day), "Morning Coffee", "Dining", -spend(daily, 5, 15));
+            }
             if (month.getMonthValue() == 7) {
                 add(salary, month.atDay(12), "Holiday flights", "Travel", -spend(random, 4_500, 6_500));
             }

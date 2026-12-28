@@ -49,6 +49,24 @@ export function ReplyCard({ card, onAsk }: Props) {
         </ul>
       )
 
+    case 'purchases':
+      return (
+        <ul className="card items">
+          {card.shops.map((shop) => (
+            <li key={shop.name}>
+              <span>
+                {shop.name}{' '}
+                <small>
+                  {shop.card}
+                  {shop.visits > 1 && `, ${shop.visits} visits`}
+                </small>
+              </span>
+              <strong>{formatMoney(shop.amount)}</strong>
+            </li>
+          ))}
+        </ul>
+      )
+
     case 'spending': {
       const largest = Math.max(...card.categories.map((category) => category.amount), 1)
       return (

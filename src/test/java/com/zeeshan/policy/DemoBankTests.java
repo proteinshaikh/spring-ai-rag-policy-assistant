@@ -66,6 +66,27 @@ class DemoBankTests {
     }
 
     @Test
+    void purchasesAddUpAndCanBeOneCard() {
+        var both = (Card.Purchases) desk.answer(Intent.PURCHASES, "how much did i spend today").card();
+        var credit = (Card.Purchases) desk.answer(Intent.PURCHASES, "spent today by credit card").card();
+        var debit = (Card.Purchases) desk.answer(Intent.PURCHASES, "spent today by debit card").card();
+        assertThat(credit.total().add(debit.total())).isEqualByComparingTo(both.total());
+        assertThat(credit.shops().size() + debit.shops().size()).isEqualTo(both.shops().size());
+        assertThat(credit.shops()).allSatisfy(s -> assertThat(s.card()).isEqualTo("Credit card"));
+        assertThat(desk.answer(Intent.PURCHASES, "how much did i spend today").answer())
+                .contains("today in " + both.shops().size() + " shops");
+    }
+
+    @Test
+    void purchasesUnderstandYesterdayAndPeriods() {
+        assertThat(desk.answer(Intent.PURCHASES, "what about yesterday?").answer()).contains("yesterday in");
+        assertThat(desk.answer(Intent.PURCHASES, "shops last month").answer())
+                .contains("from 1 April 2026 to 30 April 2026");
+        assertThat(desk.isOnlyAPeriod("What about yesterday?")).isTrue();
+        assertThat(desk.isOnlyAPeriod("can i call him today")).isFalse();
+    }
+
+    @Test
     void managerGenderIsAnswered() {
         for (var text : new String[] {"she is male or female", "relationship manager geneder"}) {
             assertThat(desk.answer(Intent.MANAGER, text).answer()).contains("is a woman");

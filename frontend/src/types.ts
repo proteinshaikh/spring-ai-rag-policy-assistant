@@ -11,6 +11,11 @@ export type Card =
   | { type: 'transactions'; items: { date: string; description: string; amount: number }[] }
   | { type: 'spending'; total: number; categories: { name: string; amount: number }[] }
   | {
+      type: 'purchases'
+      total: number
+      shops: { name: string; visits: number; card: string; amount: number }[]
+    }
+  | {
       type: 'statement'
       account: string
       from: string

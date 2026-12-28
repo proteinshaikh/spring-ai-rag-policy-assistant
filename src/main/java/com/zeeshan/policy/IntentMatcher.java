@@ -41,6 +41,7 @@ final class IntentMatcher {
 
         if (SMALL_TALK.containsAll(words)) return HELP;
         if (!rule && card && has("lost", "stolen", "stole", "block", "freeze", "missing")) return BLOCK_CARD;
+        if (asksAboutShops(rule)) return PURCHASES;
         if ((creditCard && !wants && has("my", "bill", "due", "outstanding", "owe", "pay", "payment"))
                 || has("card") && has("bill", "outstanding")) return CARD_DETAILS;
         if (asksWhenToPay()) return CARD_DETAILS;
@@ -71,6 +72,14 @@ final class IntentMatcher {
                 || pay && has("last") && has("date", "day")
                 || has("interest") && has("avoid")
                 || has("credit") && has("available", "left");
+    }
+
+    /** "I went to these stores today, how much did I spend and in how many shops?" */
+    private boolean asksAboutShops(boolean rule) {
+        boolean spent = has("spend", "spent", "swipe", "swiped");
+        boolean shops = has("shop", "shops", "store", "stores", "shopping", "mall");
+        return spent && (shops || has("today", "yesterday", "card", "swipe", "swiped"))
+                || !rule && shops && has("how") && has("much", "many");
     }
 
     static boolean asksGender(String text) {

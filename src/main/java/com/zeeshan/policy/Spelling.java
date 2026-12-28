@@ -18,7 +18,7 @@ final class Spelling {
             charge cheque close complaint contact cost credit customer date deadline debit details document
             download due early eligibility expense failed fee freeze funds gender history hours iban instalment
             installment interest international letter limit loan lost manager maximum minimum missing mobile money
-            month monthly number outstanding owe password pay payday payment payslip policy purchase rate recognise
+            month monthly number outstanding owe password pay payday payment payslip policy purchase shopping shops spends stores swipe swiped today yesterday rate recognise
             refund relation relationship repay replacement rule salary savings send spend spending spent statement
             stolen swift transaction transfer until withdrawal
             january february march april june july august september october november december
@@ -74,12 +74,12 @@ final class Spelling {
         return String.join("", parts);
     }
 
-    /** "tillw hen" or "state ment". Returns null when there is nothing to repair. */
+    /** "tillw hen", "store stoday" or "state ment". Returns null when there is nothing to repair. */
     private static String fixSpace(String first, String second) {
         if (!isWord(first) || !isWord(second) || known(first) && known(second)) return null;
         var joined = (first + second).toLowerCase();
         if (BANK_WORDS.contains(joined)) return joined;
-        return known(first) || known(second) ? null : split(joined);
+        return split(joined);
     }
 
     private static String fixWord(String word) {

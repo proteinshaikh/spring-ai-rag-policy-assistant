@@ -15,6 +15,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = Card.Balance.class, name = "balance"),
     @JsonSubTypes.Type(value = Card.Transactions.class, name = "transactions"),
     @JsonSubTypes.Type(value = Card.Spending.class, name = "spending"),
+    @JsonSubTypes.Type(value = Card.Purchases.class, name = "purchases"),
     @JsonSubTypes.Type(value = Card.Statement.class, name = "statement"),
     @JsonSubTypes.Type(value = Card.StatementForm.class, name = "statementForm"),
     @JsonSubTypes.Type(value = Card.CreditCards.class, name = "creditCards"),
@@ -32,6 +33,9 @@ sealed interface Card {
 
     record Category(String name, BigDecimal amount) {}
     record Spending(BigDecimal total, List<Category> categories) implements Card {}
+
+    record Shop(String name, int visits, String card, BigDecimal amount) {}
+    record Purchases(BigDecimal total, List<Shop> shops) implements Card {}
 
     record Statement(String account, LocalDate from, LocalDate to, int count, BigDecimal opening,
             BigDecimal moneyIn, BigDecimal moneyOut, BigDecimal closing, String pdfUrl, String csvUrl) implements Card {}

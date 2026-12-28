@@ -5,19 +5,21 @@ import { ExchangeView } from './components/ExchangeView'
 import { Logo } from './components/Logo'
 import { Topics } from './components/Topics'
 import type { Exchange } from './types'
+import { canListen, speak, stopSpeaking } from './voice'
 
 // Set by the Dockerfile. In local mode nothing leaves your computer, so no notice is needed.
 const ONLINE_DEMO = import.meta.env.VITE_ONLINE_DEMO === 'true'
 
-type Ask = { id: string; question: string }
+type Ask = { id: string; question: string; spoken?: boolean }
 
 // An Action: takes the previous chat and one question, returns the new chat.
-async function askAction(chat: Exchange[], { id, question }: Ask): Promise<Exchange[]> {
+async function askAction(chat: Exchange[], { id, question, spoken }: Ask): Promise<Exchange[]> {
   const earlier = chat.filter((item) => item.id !== id)
   try {
     // Only questions are sent, never answers, because answers contain account data.
     const previous = earlier.slice(-3).map((item) => item.question)
     const reply = await askAssistant(question, previous)
+    if (spoken) speak(reply.answer) // asked by voice, so answered by voice
     return [...earlier, { id, question, status: 'answered', ...reply }]
   } catch (error) {
     console.error('POST /ask failed', error)
@@ -46,10 +48,11 @@ export default function App() {
     if (shownChat.length > 0) endRef.current?.scrollIntoView({ block: 'end' })
   }, [shownChat])
 
-  function ask(question: string, id: string = crypto.randomUUID()) {
+  function ask(question: string, id: string = crypto.randomUUID(), spoken = false) {
+    stopSpeaking()
     startTransition(() => {
       addWaiting({ id, question })
-      runAsk({ id, question })
+      runAsk({ id, question, spoken })
     })
     inputRef.current?.focus()
   }
@@ -90,7 +93,12 @@ export default function App() {
           </section>
         )}
 
-        <Composer ref={inputRef} busy={isPending} onAsk={ask} />
+        <Composer
+          ref={inputRef}
+          busy={isPending}
+          onAsk={ask}
+          onSpeak={(question) => ask(question, undefined, true)}
+        />
 
         {isStart && <Topics onAsk={ask} />}
       </main>
@@ -99,6 +107,7 @@ export default function App() {
         Answers are written by AI and can be wrong. Dunemark Bank is a fictional bank.
         {ONLINE_DEMO &&
           ' Some questions are sent to Google Gemini, so don’t enter personal details.'}
+        {canListen && ' If you use the microphone, your browser may send your voice to its speech service.'}
       </footer>
     </div>
   )

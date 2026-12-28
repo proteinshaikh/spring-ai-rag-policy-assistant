@@ -22,6 +22,9 @@ class BankingDesk {
     private static final Pattern AMOUNT = Pattern.compile("(\\d[\\d,]*)\\s*(k\\b|thousand)?");
     private static final Pattern TERM = Pattern.compile("(\\d{1,2})\\s*(year|yr|month)s?");
 
+    private static final Pattern ONLY_A_DAY = Pattern.compile(
+            "(?i)(?:(?:and|what about|how about) )?(?:today|yesterday)\\W*");
+
     // Keep these in line with policies/loans.txt and policies/credit-cards.txt.
     private static final double LOAN_RATE = 5.99;
     private static final int LOAN_MAX_MONTHS = 48;
@@ -35,6 +38,7 @@ class BankingDesk {
 
     /** True when the message is only a period, for example the reply to "Which dates?". */
     boolean isOnlyAPeriod(String text) {
+        if (ONLY_A_DAY.matcher(text.strip()).matches()) return true;
         try {
             var rest = text.toLowerCase().replaceAll("[^a-z]+", " ").strip().split(" ");
             return rest.length <= 6 && DateRangeParser.parse(text, bank.today()).isPresent();
@@ -49,6 +53,7 @@ class BankingDesk {
             case STATEMENT -> statement(text);
             case TRANSACTIONS -> transactions();
             case SPENDING -> spending(text);
+            case PURCHASES -> purchases(text);
             case SALARY -> salary();
             case CREDIT_CARD -> creditCards();
             case CARD_DETAILS -> cardDetails();
@@ -138,6 +143,47 @@ class BankingDesk {
                         + DAY.format(range.to()) + ". Transfers to your own savings are not counted.",
                 new Card.Spending(total, categories),
                 "How much did I spend last month?", "Show my recent transactions");
+    }
+
+    private Answer purchases(String typed) {
+        var text = Spelling.fix(typed).toLowerCase();
+        var today = bank.today();
+        var range = new DateRange(today, today);
+        var when = "today";
+        try {
+            var asked = DateRangeParser.parse(text, today).map(this::clamp).filter(r -> !r.from().isAfter(r.to()));
+            if (asked.isPresent()) {
+                range = asked.get();
+                when = "from " + DAY.format(range.from()) + " to " + DAY.format(range.to());
+            } else if (text.contains("yesterday")) {
+                range = new DateRange(today.minusDays(1), today.minusDays(1));
+                when = "yesterday";
+            }
+        } catch (DateTimeException e) {
+            // Not a real date: show today.
+        }
+        // Only one card named: count only that card.
+        boolean credit = text.contains("credit");
+        boolean debit = text.contains("debit");
+        var items = bank.purchases(range).stream()
+                .filter(p -> credit == debit || p.credit() == credit).toList();
+        var shops = items.stream().collect(Collectors.groupingBy(DemoBank.Purchase::shop)).entrySet().stream()
+                .map(e -> new Card.Shop(e.getKey(), e.getValue().size(),
+                        e.getValue().getFirst().credit() ? "Credit card" : "Debit card", total(e.getValue())))
+                .sorted((a, b) -> b.amount().compareTo(a.amount())).toList();
+        if (shops.isEmpty()) {
+            return Answer.of("I see no card payments in shops " + when + ".", null, "Show my recent transactions");
+        }
+        var both = credit != debit ? "" : " That is " + money(total(items.stream().filter(DemoBank.Purchase::credit).toList()))
+                + " by credit card and " + money(total(items.stream().filter(p -> !p.credit()).toList())) + " by debit card.";
+        return Answer.of("You spent " + money(total(items)) + " " + when + " in " + shops.size()
+                        + (shops.size() == 1 ? " shop." : " shops.") + both,
+                new Card.Purchases(total(items), shops),
+                "What about yesterday?", "How much did I spend in shops this month?");
+    }
+
+    private static BigDecimal total(List<DemoBank.Purchase> items) {
+        return items.stream().map(DemoBank.Purchase::amount).reduce(new BigDecimal("0.00"), BigDecimal::add);
     }
 
     private Answer salary() {

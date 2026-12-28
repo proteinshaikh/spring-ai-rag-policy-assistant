@@ -6,6 +6,7 @@ enum Intent {
     STATEMENT("get or download an account statement"),
     TRANSACTIONS("see recent transactions or payments"),
     SPENDING("see what they spent, by category"),
+    PURCHASES("know how much they spent in shops, or in how many shops, for example today"),
     SALARY("check whether or when their salary arrived"),
     CREDIT_CARD("get a new credit card"),
     CARD_DETAILS("see their own credit card bill, limit or due date"),

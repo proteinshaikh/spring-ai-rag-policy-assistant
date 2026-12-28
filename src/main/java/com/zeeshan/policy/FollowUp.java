@@ -55,7 +55,8 @@ final class FollowUp {
         for (var question : previous.reversed()) {
             var intent = IntentMatcher.match(question);
             if (intent.isPresent()) {
-                return intent.get() == Intent.SPENDING ? Intent.SPENDING : Intent.STATEMENT;
+                boolean spending = intent.get() == Intent.SPENDING || intent.get() == Intent.PURCHASES;
+                return spending ? intent.get() : Intent.STATEMENT;
             }
         }
         return Intent.STATEMENT;

@@ -1,7 +1,7 @@
 const TOPICS = [
   {
     title: 'My money',
-    questions: ['Show my balance', 'Has my salary arrived?', 'Where did my money go this month?'],
+    questions: ['Show my balance', 'How much did I spend today?', 'Where did my money go this month?'],
   },
   {
     title: 'Get things done',
