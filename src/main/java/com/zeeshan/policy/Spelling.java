@@ -114,7 +114,7 @@ final class Spelling {
         return null;
     }
 
-    private static boolean known(String word) {
+    static boolean known(String word) {
         var typed = word.toLowerCase();
         return inLists(typed) || typed.endsWith("s") && inLists(typed.substring(0, typed.length() - 1));
     }

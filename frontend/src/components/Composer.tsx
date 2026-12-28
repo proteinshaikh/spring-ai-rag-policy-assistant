@@ -4,12 +4,13 @@ import { canListen, useVoice } from '../voice'
 type Props = {
   ref: Ref<HTMLInputElement> // React 19: ref is a normal prop, no forwardRef needed
   busy: boolean
+  voiceLanguage: string
   onAsk: (question: string) => void
   onSpeak: (question: string) => void
 }
 
-export function Composer({ ref, busy, onAsk, onSpeak }: Props) {
-  const voice = useVoice(onSpeak)
+export function Composer({ ref, busy, voiceLanguage, onAsk, onSpeak }: Props) {
+  const voice = useVoice(onSpeak, voiceLanguage)
 
   // React 19: a form can take a function. React clears the box afterwards.
   function submit(form: FormData) {
@@ -26,6 +27,7 @@ export function Composer({ ref, busy, onAsk, onSpeak }: Props) {
         ref={ref}
         id="question"
         name="question"
+        dir="auto"
         placeholder={voice.listening ? voice.heard || 'Listening…' : 'Try “how much did I spend today?”'}
         autoComplete="off"
         maxLength={300}

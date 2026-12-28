@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -64,7 +65,8 @@ class DemoBank {
 
     @Autowired
     DemoBank() {
-        this(Clock.systemDefaultZone());
+        // A cloud server runs on UTC. The customer lives in the UAE, so "today" must be the UAE day.
+        this(Clock.system(ZoneId.of("Asia/Dubai")));
     }
 
     DemoBank(Clock clock) {

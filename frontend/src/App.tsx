@@ -1,33 +1,36 @@
-import { startTransition, useActionState, useEffect, useOptimistic, useRef } from 'react'
+import { startTransition, useActionState, useEffect, useOptimistic, useRef, useState } from 'react'
 import { AskError, askAssistant } from './api'
 import { Composer } from './components/Composer'
 import { ExchangeView } from './components/ExchangeView'
 import { Logo } from './components/Logo'
 import { Topics } from './components/Topics'
-import type { Exchange } from './types'
-import { canListen, speak, stopSpeaking } from './voice'
+import type { Exchange, Language } from './types'
+import { canListen, speak, stopSpeaking, VOICE_LANGUAGES } from './voice'
 
 // Set by the Dockerfile. In local mode nothing leaves your computer, so no notice is needed.
 const ONLINE_DEMO = import.meta.env.VITE_ONLINE_DEMO === 'true'
 
-type Ask = { id: string; question: string; spoken?: boolean }
+type Ask = { id: string; question: string; label?: string; language?: Language; spoken?: boolean }
 
 // An Action: takes the previous chat and one question, returns the new chat.
-async function askAction(chat: Exchange[], { id, question, spoken }: Ask): Promise<Exchange[]> {
+async function askAction(chat: Exchange[], { spoken, ...message }: Ask): Promise<Exchange[]> {
+  const { id, question, language } = message
   const earlier = chat.filter((item) => item.id !== id)
   try {
     // Only questions are sent, never answers, because answers contain account data.
-    const previous = earlier.slice(-3).map((item) => item.question)
-    const reply = await askAssistant(question, previous)
-    if (spoken) speak(reply.answer) // asked by voice, so answered by voice
-    return [...earlier, { id, question, status: 'answered', ...reply }]
+    const previous = earlier
+      .slice(-3)
+      .map((item) => (item.status === 'answered' && item.translation?.understoodAs) || item.question)
+    const reply = await askAssistant(question, previous, language)
+    if (spoken) speak(reply.answer, reply.translation?.language.code) // asked by voice, so answered by voice
+    return [...earlier, { ...message, status: 'answered', ...reply }]
   } catch (error) {
     console.error('POST /ask failed', error)
-    const message =
+    const text =
       error instanceof AskError
         ? error.message
         : 'We couldn’t get an answer just now. Please try again.'
-    return [...earlier, { id, question, status: 'failed', message }]
+    return [...earlier, { ...message, status: 'failed', message: text }]
   }
 }
 
@@ -36,11 +39,12 @@ export default function App() {
   const [chat, runAsk, isPending] = useActionState(askAction, [])
 
   // Shows the question at once, before the server has answered.
-  const [shownChat, addWaiting] = useOptimistic(chat, (current, { id, question }: Ask) => [
-    ...current.filter((item) => item.id !== id),
-    { id, question, status: 'waiting' as const },
+  const [shownChat, addWaiting] = useOptimistic(chat, (current, message: Ask) => [
+    ...current.filter((item) => item.id !== message.id),
+    { ...message, status: 'waiting' as const },
   ])
 
+  const [voiceLanguage, setVoiceLanguage] = useState(VOICE_LANGUAGES[0].code)
   const inputRef = useRef<HTMLInputElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
 
@@ -48,11 +52,12 @@ export default function App() {
     if (shownChat.length > 0) endRef.current?.scrollIntoView({ block: 'end' })
   }, [shownChat])
 
-  function ask(question: string, id: string = crypto.randomUUID(), spoken = false) {
+  function ask(question: string, more: Partial<Ask> = {}) {
+    const message = { id: crypto.randomUUID(), ...more, question }
     stopSpeaking()
     startTransition(() => {
-      addWaiting({ id, question })
-      runAsk({ id, question, spoken })
+      addWaiting(message)
+      runAsk(message)
     })
     inputRef.current?.focus()
   }
@@ -85,8 +90,13 @@ export default function App() {
                 key={item.id}
                 exchange={item}
                 isLast={index === shownChat.length - 1}
-                onAsk={ask}
-                onRetry={() => ask(item.question, item.id)}
+                onAsk={(question, label) =>
+                  ask(question, {
+                    label,
+                    language: (item.status === 'answered' && item.translation?.language) || undefined,
+                  })
+                }
+                onRetry={() => ask(item.question, { id: item.id, label: item.label, language: item.language })}
               />
             ))}
             <div ref={endRef} />
@@ -96,14 +106,27 @@ export default function App() {
         <Composer
           ref={inputRef}
           busy={isPending}
+          voiceLanguage={voiceLanguage}
           onAsk={ask}
-          onSpeak={(question) => ask(question, undefined, true)}
+          onSpeak={(question) => ask(question, { spoken: true })}
         />
 
-        {isStart && <Topics onAsk={ask} />}
+        {isStart && <Topics onAsk={(question) => ask(question)} />}
       </main>
 
       <footer className="legal">
+        {canListen && (
+          <label className="voice-language">
+            I speak{' '}
+            <select value={voiceLanguage} onChange={(event) => setVoiceLanguage(event.target.value)}>
+              {VOICE_LANGUAGES.map(({ code, name }) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         Answers are written by AI and can be wrong. Komorebi Bank is a fictional bank.
         {ONLINE_DEMO &&
           ' Some questions are sent to Google Gemini, so don’t enter personal details.'}

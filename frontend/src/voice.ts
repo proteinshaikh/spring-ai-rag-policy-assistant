@@ -24,8 +24,20 @@ export const canListen = SpeechRecognition !== undefined
 
 const ENGLISH = navigator.language.startsWith('en') ? navigator.language : 'en-US'
 
+// The browser cannot detect a spoken language, so the customer chooses it. Typing needs no choice.
+export const VOICE_LANGUAGES = [
+  { code: ENGLISH, name: 'English' },
+  { code: 'ar-AE', name: 'العربية' },
+  { code: 'hi-IN', name: 'हिन्दी' },
+  { code: 'ur-PK', name: 'اردو' },
+  { code: 'fil-PH', name: 'Filipino' },
+  { code: 'es-ES', name: 'Español' },
+  { code: 'fr-FR', name: 'Français' },
+  { code: 'ja-JP', name: '日本語' },
+]
+
 // A custom hook: state and functions that a component can reuse, like a small service class.
-export function useVoice(onText: (text: string) => void) {
+export function useVoice(onText: (text: string) => void, language: string) {
   const [listening, setListening] = useState(false)
   const [heard, setHeard] = useState('')
   const [problem, setProblem] = useState('')
@@ -42,7 +54,7 @@ export function useVoice(onText: (text: string) => void) {
     if (!SpeechRecognition) return
     stopSpeaking() // or the microphone would hear the last answer
     const recognition = new SpeechRecognition()
-    recognition.lang = ENGLISH
+    recognition.lang = language
     recognition.interimResults = true
     // This runs many times while you speak: "Hey", "Hey what's", "Hey what's up".
     // So only remember the newest text here, and send it once, in onend.
@@ -72,11 +84,12 @@ export function useVoice(onText: (text: string) => void) {
   return { listening, heard, problem, toggle }
 }
 
-export function speak(text: string) {
+export function speak(text: string, language?: string | null) {
   if (!('speechSynthesis' in window)) return
   stopSpeaking()
-  const speech = new SpeechSynthesisUtterance(text.replaceAll('AED', 'dirhams'))
-  speech.lang = ENGLISH
+  const speaksEnglish = !language || language.startsWith('en')
+  const speech = new SpeechSynthesisUtterance(speaksEnglish ? text.replaceAll('AED', 'dirhams') : text)
+  speech.lang = speaksEnglish ? ENGLISH : language
   window.speechSynthesis.speak(speech)
 }
 

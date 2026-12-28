@@ -42,6 +42,10 @@ The Apply, Block and Call back buttons return a made-up reference. Nothing is se
 
 On Gemini's free tier, [Google uses the content to improve its products](https://aistudio.google.com/docs/pricing). Do not type personal or confidential details into the online demo.
 
+### Languages
+
+Type in Arabic, Hindi, Urdu, Spanish, Japanese and many other languages, or in Roman Urdu such as `mera balance kitna hai`. The online demo replies in the same language. The local version understands them, but replies in English. The labels inside the panels are always in English. For voice, choose your language at the bottom of the page.
+
 ### Voice
 
 In Chrome and Safari, press the microphone and ask out loud. The answer is read aloud too. The browser turns speech into text, and it may send your voice to its own speech service (Google for Chrome, Apple for Safari). This is also true in local mode, so type instead if nothing may leave your computer.
@@ -71,7 +75,7 @@ The RAG steps:
 
 ## AI prompts
 
-The app sends three system prompts. For each one, Spring AI makes the model reply in a fixed JSON shape, so a reply cannot be free text.
+The app sends up to five system prompts. For each one, Spring AI makes the model reply in a fixed JSON shape, so a reply cannot be free text.
 
 **1. Answer a policy question** (`RagConfig.java`). Spring AI adds the retrieved rules to the question.
 
@@ -121,8 +125,33 @@ Earlier: i want a credit card | New: which documents | Result: which documents d
 Earlier: show my balance | New: who won the football | Result: who won the football
 ```
 
+**4. Recognise a language and translate the message to English** (`Translator.java`)
+
+```text
+You get a message that a customer typed to a bank's chat.
+Name its language in English, give the two-letter language code, and translate the message to English.
+If it is another language written in English letters, name it like "Roman Urdu".
+Keep every number and date. Never answer the message.
+
+Examples:
+كم رصيدي -> language: Arabic, code: ar, english: what is my balance
+mera balance kitna hai -> language: Roman Urdu, code: ur, english: what is my balance
+necesito un extracto de marzo de 2024 -> language: Spanish, code: es, english: i need a statement for march 2024
+my fridge exploded -> language: English, code: en, english: my fridge exploded
+```
+
+**5. Translate the reply** (`Translator.java`, online demo only). Numbers are hidden from the model: it sees `You have [N1] AED`, and code puts the real amount back. If a mark is missing, the customer gets the English reply.
+
+```text
+You translate the replies of a bank's chat from English into <language>.
+Use simple, polite, everyday words.
+Each line is one text. Return one translation for each line, in the same order.
+Copy marks such as [N1] and the word AED exactly. Never add or explain anything.
+```
+
 ### What I learned about small models
 
+- `qwen3:4b` understands many languages well, but its translated replies were wrong, such as "credit card" instead of "debit card". So the local version replies in English.
 - `qwen3:4b` changed 10,000 AED to 10,001. Now code checks every number against the policy.
 - Without a fixed JSON shape, it wrote its reasoning into the answer.
 - It copied the word "loan" from a prompt example into an unrelated question. Now code rejects topics the customer never mentioned.

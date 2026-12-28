@@ -71,9 +71,13 @@ export type Answer = {
   sources: string[]
   card: Card | null
   suggestions: string[]
+  translation: { language: Language; understoodAs: string; suggestionLabels: string[] } | null
 }
 
-export type Exchange = { id: string; question: string } & (
+export type Language = { name: string; code: string | null }
+
+// "question" is sent to the server. "label" is shown instead, when a translated button was pressed.
+export type Exchange = { id: string; question: string; label?: string; language?: Language } & (
   | { status: 'waiting' }
   | { status: 'failed'; message: string }
   | ({ status: 'answered' } & Answer)

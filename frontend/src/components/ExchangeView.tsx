@@ -6,7 +6,7 @@ type Props = {
   exchange: Exchange
   isLast: boolean
   onRetry: () => void
-  onAsk: (question: string) => void
+  onAsk: (question: string, label?: string) => void
 }
 
 // Customers see a policy name, not a file name.
@@ -23,7 +23,9 @@ const POLICY_NAMES: Record<string, string> = {
 export function ExchangeView({ exchange, isLast, onRetry, onAsk }: Props) {
   return (
     <article className="exchange">
-      <p className="question">{exchange.question}</p>
+      <p className="question" dir="auto">
+        {exchange.label ?? exchange.question}
+      </p>
 
       <div className="reply">
         <span className="avatar">
@@ -43,7 +45,7 @@ export function ExchangeView({ exchange, isLast, onRetry, onAsk }: Props) {
 
         {exchange.status === 'answered' && (
           <div className="answer">
-            <p>{exchange.answer}</p>
+            <p dir="auto">{exchange.answer}</p>
             {exchange.card && <ReplyCard card={exchange.card} onAsk={onAsk} />}
             {exchange.sources.length > 0 && (
               <footer>
@@ -53,11 +55,14 @@ export function ExchangeView({ exchange, isLast, onRetry, onAsk }: Props) {
             )}
             {isLast && exchange.suggestions.length > 0 && (
               <div className="suggestions">
-                {exchange.suggestions.map((suggestion) => (
-                  <button key={suggestion} type="button" onClick={() => onAsk(suggestion)}>
-                    {suggestion}
+                {exchange.suggestions.map((suggestion, index) => {
+                  const label = exchange.translation?.suggestionLabels[index]
+                  return (
+                  <button key={suggestion} type="button" dir="auto" onClick={() => onAsk(suggestion, label)}>
+                    {label ?? suggestion}
                   </button>
-                ))}
+                  )
+                })}
               </div>
             )}
           </div>

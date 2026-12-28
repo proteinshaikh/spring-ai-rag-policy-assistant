@@ -590,6 +590,20 @@ ul.card {
   border-top: 1px solid var(--line);
 }
 
+.voice-language {
+  margin-right: 0.75rem;
+
+  select {
+    padding: 0.1rem 0.4rem;
+    font: inherit;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+}
+
 .talk + .legal {
   padding-top: 0;
   border-top: 0;

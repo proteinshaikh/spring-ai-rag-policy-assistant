@@ -1,15 +1,15 @@
-import type { Answer, RequestType } from './types'
+import type { Answer, Language, RequestType } from './types'
 
 export type Receipt = { reference: string; message: string }
 
 // Carries a message from the server that is written for the customer.
 export class AskError extends Error {}
 
-export async function askAssistant(question: string, previous: string[]): Promise<Answer> {
+export async function askAssistant(question: string, previous: string[], language?: Language): Promise<Answer> {
   const response = await fetch('/ask', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: question, previous }),
+    body: JSON.stringify({ text: question, previous, language }),
     signal: AbortSignal.timeout(120_000),
   })
   if (!response.ok) {
