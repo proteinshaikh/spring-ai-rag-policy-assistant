@@ -26,7 +26,7 @@ export function Composer({ ref, busy, onAsk, onSpeak }: Props) {
         ref={ref}
         id="question"
         name="question"
-        placeholder={voice.listening ? 'Listening…' : 'Try “how much did I spend today?”'}
+        placeholder={voice.listening ? voice.heard || 'Listening…' : 'Try “how much did I spend today?”'}
         autoComplete="off"
         maxLength={300}
         readOnly={busy}
