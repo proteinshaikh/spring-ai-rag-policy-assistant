@@ -4,7 +4,11 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Calls to /ask go to Spring Boot, so the browser needs no CORS setup.
-    proxy: { '/ask': 'http://localhost:8080' },
+    // These calls go to Spring Boot, so the browser needs no CORS setup.
+    proxy: {
+      '/ask': 'http://localhost:8080',
+      '/requests': 'http://localhost:8080',
+      '/statements': 'http://localhost:8080',
+    },
   },
 })

@@ -22,7 +22,7 @@ export function Composer({ ref, busy, onAsk }: Props) {
         ref={ref}
         id="question"
         name="question"
-        placeholder="Ask about transfers or cards"
+        placeholder="Try “statement from 3 Feb to 9 June 2021”"
         autoComplete="off"
         maxLength={300}
         readOnly={busy}

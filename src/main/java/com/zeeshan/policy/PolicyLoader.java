@@ -1,13 +1,13 @@
 package com.zeeshan.policy;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
-import org.springframework.ai.reader.TextReader;
-import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -31,9 +31,13 @@ class PolicyLoader {
     PolicyLoader(VectorStore vectorStore,
             @Value("classpath:policies/*.txt") Resource[] files) throws IOException {
         this.vectorStore = vectorStore;
-        var splitter = TokenTextSplitter.builder().withChunkSize(200).build();
         for (Resource file : files) {
-            chunks.addAll(splitter.split(new TextReader(file).read()));
+            // The first line is the title. Every other line is one rule and becomes one chunk,
+            // with the title in front so that it makes sense alone.
+            var lines = file.getContentAsString(StandardCharsets.UTF_8).lines().filter(l -> !l.isBlank()).toList();
+            for (var rule : lines.subList(1, lines.size())) {
+                chunks.add(new Document(lines.getFirst() + " " + rule, Map.of("source", file.getFilename())));
+            }
         }
     }
 

@@ -1,18 +1,18 @@
 const TOPICS = [
   {
-    title: 'Transfers',
-    questions: [
-      'What is the daily transfer limit?',
-      'When do I need a one-time password?',
-      'How long does a failed transfer refund take?',
-    ],
+    title: 'My money',
+    questions: ['Show my balance', 'Has my salary arrived?', 'Where did my money go this month?'],
   },
   {
-    title: 'Cards',
+    title: 'Get things done',
+    questions: ['I need a statement', 'I want a credit card', 'How much loan can I get?'],
+  },
+  {
+    title: 'Help and rules',
     questions: [
-      'I lost my card. What should I do?',
-      'How much does a replacement card cost?',
-      'What is the daily ATM withdrawal limit?',
+      'I lost my card',
+      'What is the daily transfer limit?',
+      'Who is my relationship manager?',
     ],
   },
 ]
@@ -20,7 +20,7 @@ const TOPICS = [
 export function Topics({ onAsk }: { onAsk: (question: string) => void }) {
   return (
     <section className="topics" aria-labelledby="topics-title">
-      <h2 id="topics-title">Common questions</h2>
+      <h2 id="topics-title">Try one of these</h2>
       <div className="topic-grid">
         {TOPICS.map(({ title, questions }) => (
           <section className="topic" key={title}>

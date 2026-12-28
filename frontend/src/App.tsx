@@ -1,5 +1,5 @@
 import { startTransition, useActionState, useEffect, useOptimistic, useRef } from 'react'
-import { AskError, askPolicy } from './api'
+import { AskError, askAssistant } from './api'
 import { Composer } from './components/Composer'
 import { ExchangeView } from './components/ExchangeView'
 import { Logo } from './components/Logo'
@@ -15,8 +15,10 @@ type Ask = { id: string; question: string }
 async function askAction(chat: Exchange[], { id, question }: Ask): Promise<Exchange[]> {
   const earlier = chat.filter((item) => item.id !== id)
   try {
-    const { answer, sources } = await askPolicy(question)
-    return [...earlier, { id, question, status: 'answered', answer, sources }]
+    // Only questions are sent, never answers, because answers contain account data.
+    const previous = earlier.slice(-3).map((item) => item.question)
+    const reply = await askAssistant(question, previous)
+    return [...earlier, { id, question, status: 'answered', ...reply }]
   } catch (error) {
     console.error('POST /ask failed', error)
     const message =
@@ -56,19 +58,13 @@ export default function App() {
 
   return (
     <div className="app">
-      <a
-        className="demo-banner"
-        href="https://github.com/proteinshaikh/spring-ai-rag-policy-assistant"
-      >
-        Portfolio demo. Dunemark Bank is not a real bank. Don’t enter personal or account details.
-      </a>
-
       <header className="top">
-        <p className="brand">
+        {/* A normal link: it reloads the page, which also clears the chat. */}
+        <a className="brand" href="/">
           <Logo />
           Dunemark Bank
-        </p>
-        <p className="section">Help Centre</p>
+        </a>
+        <p className="section">Adam Karim</p>
       </header>
 
       {/* Composer keeps the same place in the tree, so the input keeps its focus. */}
@@ -76,15 +72,17 @@ export default function App() {
         {isStart ? (
           <section className="hero">
             <h1>How can we help?</h1>
-            <p>Get answers on transfers and cards, straight from our policies.</p>
+            <p>Check your money, get a statement, or ask about cards, loans and salary.</p>
           </section>
         ) : (
           <section className="chat" aria-live="polite">
             <h1 className="visually-hidden">Your questions</h1>
-            {shownChat.map((item) => (
+            {shownChat.map((item, index) => (
               <ExchangeView
                 key={item.id}
                 exchange={item}
+                isLast={index === shownChat.length - 1}
+                onAsk={ask}
                 onRetry={() => ask(item.question, item.id)}
               />
             ))}
@@ -98,9 +96,9 @@ export default function App() {
       </main>
 
       <footer className="legal">
-        Answers are written by AI and can be wrong.
+        Answers are written by AI and can be wrong. Dunemark Bank is a fictional bank.
         {ONLINE_DEMO &&
-          ' Questions are sent to Google Gemini.'}
+          ' Some questions are sent to Google Gemini, so don’t enter personal details.'}
       </footer>
     </div>
   )

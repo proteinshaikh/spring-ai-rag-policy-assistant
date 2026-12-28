@@ -2,3 +2,5 @@ Dunemark Bank transfer policy.
 The daily transfer limit for a personal account is 50,000 AED.
 Transfers above 20,000 AED need a one-time password.
 A failed transfer is refunded within 2 working days.
+A transfer inside the country arrives the same working day and is free.
+An international transfer costs 50 AED and takes 1 to 3 working days.

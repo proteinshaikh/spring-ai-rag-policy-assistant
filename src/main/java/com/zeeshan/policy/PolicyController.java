@@ -2,6 +2,7 @@ package com.zeeshan.policy;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
+import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -19,27 +20,35 @@ class PolicyController {
 
     private static final Logger log = LoggerFactory.getLogger(PolicyController.class);
 
-    record Question(String text) {}
-    record Answer(String answer, List<String> sources) {}
+    /** The browser remembers the chat and sends the last questions along. The server keeps nothing. */
+    record Question(String text, List<String> previous) {}
+    record PolicyAnswer(String answer) {}
     record Problem(String message) {}
 
     private final ChatClient chatClient;
     private final QuestionAnswerAdvisor advisor;
     private final PolicyLoader policyLoader;
     private final RateLimiter rateLimiter;
+    private final BankingDesk desk;
+    private final IntentClassifier classifier;
+    private final FollowUpRewriter rewriter;
     private final int maxQuestionLength;
 
     PolicyController(ChatClient chatClient, VectorStore vectorStore, PolicyLoader policyLoader,
-            RateLimiter rateLimiter,
+            RateLimiter rateLimiter, BankingDesk desk, IntentClassifier classifier,
+            FollowUpRewriter rewriter,
             @Value("${app.similarity-threshold}") double similarityThreshold,
             @Value("${app.max-question-length}") int maxQuestionLength) {
         this.chatClient = chatClient;
         this.policyLoader = policyLoader;
         this.rateLimiter = rateLimiter;
+        this.desk = desk;
+        this.classifier = classifier;
+        this.rewriter = rewriter;
         this.maxQuestionLength = maxQuestionLength;
         this.advisor = QuestionAnswerAdvisor.builder(vectorStore)
                 .searchRequest(SearchRequest.builder()
-                        .topK(3).similarityThreshold(similarityThreshold).build())
+                        .topK(4).similarityThreshold(similarityThreshold).build())
                 .build();
     }
 
@@ -53,6 +62,16 @@ class PolicyController {
             return problem(HttpStatus.BAD_REQUEST,
                     "Please keep your question under " + maxQuestionLength + " characters.");
         }
+        // The rules need no AI model, so these answers do not count towards the limits.
+        var previous = FollowUp.recent(question.previous(), maxQuestionLength);
+        var known = IntentMatcher.match(text)
+                .or(() -> desk.isOnlyAPeriod(text) ? Optional.of(FollowUp.topicForPeriod(previous)) : Optional.empty());
+        if (known.orElse(Intent.POLICY) == Intent.POLICY && FollowUp.meansManager(text, previous)) {
+            known = Optional.of(Intent.MANAGER);
+        }
+        if (known.isPresent() && known.get() != Intent.POLICY) {
+            return ResponseEntity.ok(desk.answer(known.get(), text));
+        }
         switch (rateLimiter.tryAcquire(visitor(request))) {
             case VISITOR_LIMIT -> {
                 return problem(HttpStatus.TOO_MANY_REQUESTS,
@@ -65,7 +84,7 @@ class PolicyController {
             case ALLOWED -> { }
         }
         try {
-            return ResponseEntity.ok(answer(text));
+            return ResponseEntity.ok(askModel(text, previous));
         } catch (RuntimeException e) {
             // Provider down, quota used up, bad key: details go to the log, not to the visitor.
             log.error("The AI provider did not answer", e);
@@ -74,25 +93,37 @@ class PolicyController {
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private Answer answer(String text) {
+    private Answer askModel(String typed, List<String> previous) {
         policyLoader.ensureLoaded();
+        var fixed = Spelling.fix(typed);
+        var text = !previous.isEmpty() && FollowUp.needsContext(fixed)
+                ? FollowUp.checked(rewriter.rewrite(previous, fixed), fixed, previous) : fixed;
+        // "what documents" stays a policy question, even after "how much loan can i get".
+        var intent = IntentMatcher.match(fixed).or(() -> IntentMatcher.match(text))
+                .orElseGet(() -> classifier.classify(text));
+        return intent == Intent.POLICY ? answerFromPolicies(text) : desk.answer(intent, text);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Answer answerFromPolicies(String text) {
         var response = chatClient.prompt()
                 .advisors(advisor)
                 .user(text)
                 .call()
-                .chatClientResponse();
+                // A fixed shape also stops the local model from writing its reasoning in the answer.
+                .responseEntity(PolicyAnswer.class, spec -> spec.useProviderStructuredOutput());
 
-        var answer = response.chatResponse().getResult().getOutput().getText();
+        var answer = response.entity() == null ? null : response.entity().answer();
         if (answer == null || answer.isBlank()) {
             throw new IllegalStateException("The model returned an empty answer");
         }
-        var docs = (List<Document>) response.context()
+        var docs = (List<Document>) response.response().getMetadata()
                 .get(QuestionAnswerAdvisor.RETRIEVED_DOCUMENTS);
         var sources = docs.stream()
                 .map(d -> String.valueOf(d.getMetadata().get("source")))
                 .distinct().toList();
-        return new Answer(answer, sources);
+        return new Answer(AnswerCheck.verified(text, answer, docs.stream().map(Document::getText).toList()),
+                sources, null, List.of());
     }
 
     // Render sits behind Cloudflare, which sets this header itself. X-Forwarded-For can be faked.

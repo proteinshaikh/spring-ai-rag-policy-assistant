@@ -73,10 +73,38 @@ class CloudModeTests {
         // Ask 11 times, so the test also passes if the minute changes half way.
         int refused = 0;
         for (int i = 0; i < 11; i++) {
-            if (ask("Hello?", "10.0.0.3").andReturn().getResponse().getStatus() == 429) refused++;
+            if (ask("What is the limit?", "10.0.0.3").andReturn().getResponse().getStatus() == 429) refused++;
         }
         assertThat(refused).isPositive();
-        ask("Hello?", "10.0.0.4").andExpect(status().isServiceUnavailable()); // other visitor is fine
+        ask("What is the limit?", "10.0.0.4").andExpect(status().isServiceUnavailable()); // other visitor is fine
+    }
+
+    @Test
+    void bankingAnswersNeedNoAiAndHaveNoLimit() throws Exception {
+        for (int i = 0; i < 11; i++) {
+            ask("balance", "10.0.0.5").andExpect(status().isOk())
+                    .andExpect(jsonPath("$.card.type").value("balance"))
+                    .andExpect(jsonPath("$.card.accounts.length()").value(2));
+        }
+        ask("3 feb to 9june 2021", "10.0.0.5").andExpect(jsonPath("$.card.from").value("2021-02-03"));
+        verify(policyLoader, never()).ensureLoaded();
+    }
+
+    @Test
+    void statementsDownload() throws Exception {
+        var pdf = mvc.perform(get("/statements").param("from", "2021-02-03").param("to", "2021-06-09"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        assertThat(new String(pdf, 0, 5)).isEqualTo("%PDF-");
+        mvc.perform(get("/statements").param("from", "2021-02-03").param("to", "2021-06-09").param("format", "csv"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/statements").param("from", "2010-01-01").param("to", "2010-02-01"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void buttonsReturnAReference() throws Exception {
+        mvc.perform(post("/requests").contentType(MediaType.APPLICATION_JSON).content("{\"type\":\"CREDIT_CARD\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.reference").isNotEmpty());
     }
 
     private ResultActions ask(String text, String visitor) throws Exception {

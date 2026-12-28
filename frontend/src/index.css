@@ -1,15 +1,15 @@
 :root {
   color-scheme: light dark;
-  --page: light-dark(#f3f5f8, #0b1420);
+  --page: light-dark(#f4f6fa, #091220);
   --surface: light-dark(#ffffff, #132133);
-  --ink: light-dark(#14243a, #e7edf5);
+  --ink: light-dark(#10213b, #e9eef7);
   --muted: light-dark(#55647a, #9fb0c6);
   --line: light-dark(#d9e0e9, #26384f);
-  --navy: light-dark(#0e2742, #0f2238);
-  --action: light-dark(#1a4f86, #8dbdf0);
-  --on-action: light-dark(#ffffff, #0b1a2b);
+  --navy: light-dark(#0a3161, #0a2547);
+  --action: light-dark(#0a3161, #9dc0f2);
+  --button: light-dark(#b31942, #c8254f);
+  --red: #e0405e;
   --tint: light-dark(#e4ecf5, #1d3551);
-  --sand: #dfb06a;
   --alert: light-dark(#a12d22, #f3a59b);
   --gutter: max(1.25rem, calc((100% - 60rem) / 2));
   --gutter-chat: max(1.25rem, calc((100% - 46rem) / 2));
@@ -41,23 +41,7 @@ button {
 .app {
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-}
-
-.demo-banner {
-  padding: 0.4rem 1.25rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-align: center;
-  text-wrap: balance;
-  text-underline-offset: 0.2em;
-  color: #0e2742;
-  background: var(--sand);
-
-  &:focus-visible {
-    outline-color: #0e2742;
-    outline-offset: -4px;
-  }
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 
 .top {
@@ -68,7 +52,7 @@ button {
   padding: 0.9rem var(--gutter);
   color: #fff;
   background: var(--navy);
-  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+  border-bottom: 4px solid #b31942;
 
   .brand {
     display: flex;
@@ -77,6 +61,12 @@ button {
     font-size: 1.2rem;
     font-weight: 650;
     letter-spacing: -0.01em;
+    color: inherit;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline-color: #fff;
+    }
   }
 
   .section {
@@ -101,7 +91,7 @@ button {
     padding: 0.5rem;
     border: 1px solid var(--line);
     border-radius: 0.75rem;
-    box-shadow: 0 10px 30px rgb(14 39 66 / 0.16);
+    box-shadow: 0 10px 30px rgb(10 49 97 / 0.18);
   }
 }
 
@@ -179,7 +169,7 @@ button {
 
 .topic-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   gap: 1.25rem;
 }
 
@@ -249,9 +239,8 @@ button {
 }
 
 .answer {
-  max-width: 62ch;
 
-  p {
+  > p {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -287,6 +276,222 @@ button {
   }
 }
 
+/* Panels under a reply. */
+.card {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 650;
+  }
+
+  small {
+    color: var(--muted);
+  }
+}
+
+ul.card,
+.accounts,
+.offers {
+  padding-left: 0;
+  list-style: none;
+}
+
+ul.card {
+  padding-left: 1.25rem;
+}
+
+.accounts,
+.items {
+  display: grid;
+  gap: 0.75rem;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  small {
+    display: block;
+  }
+
+  strong {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .in {
+    color: light-dark(#17693b, #7fd6a2);
+  }
+}
+
+.accounts {
+  strong {
+    font-size: 1.2rem;
+  }
+}
+
+.rows {
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  dt {
+    color: var(--muted);
+  }
+
+  dd {
+    text-align: right;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.bars {
+  li {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .bar {
+    display: block;
+    height: 0.75rem;
+    background: var(--action);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .value {
+    min-width: 7.5rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+
+  .card {
+    align-content: start;
+    margin-top: 0;
+    border-top: 4px solid var(--button);
+  }
+}
+
+.button {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fff;
+  background: var(--button);
+  border: 1px solid var(--button);
+  border-radius: 0.5rem;
+
+  &.quiet {
+    color: var(--action);
+    background: none;
+    border-color: currentColor;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+}
+
+.buttons,
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.suggestions {
+  margin-top: 1rem;
+
+  button {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.925rem;
+    color: var(--action);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+  }
+
+  button:hover {
+    background: var(--tint);
+  }
+}
+
+.dates {
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  align-items: end;
+
+  input {
+    display: block;
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+  }
+}
+
+.slider {
+  display: block;
+
+  span {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  input {
+    width: 100%;
+    accent-color: var(--button);
+  }
+}
+
+.figure {
+  font-size: 1.6rem;
+  font-weight: 650;
+
+  small {
+    font-size: 1rem;
+    font-weight: 400;
+  }
+}
+
+.note {
+  font-size: 0.925rem;
+  color: var(--muted);
+}
+
+.receipt {
+  padding: 0.7rem 0.9rem;
+  background: var(--tint);
+  border-radius: 0.5rem;
+}
+
+.request-failed {
+  color: var(--alert);
+}
+
 .composer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -310,14 +515,14 @@ button {
     min-width: 5.5rem;
     padding: 0 1.25rem;
     font-weight: 600;
-    color: var(--on-action);
-    background: var(--action);
+    color: #fff;
+    background: var(--button);
     border: 0;
     border-radius: 0.5rem;
   }
 
   button:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--action), var(--ink) 20%);
+    background: color-mix(in oklab, var(--button), black 15%);
   }
 
   button:disabled {

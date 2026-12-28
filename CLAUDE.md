@@ -11,4 +11,3 @@ A learning project: RAG over fictional Dunemark Bank policies.
 2. Clear chat button in React
 3. Automated tests with expected answers
 4. PostgreSQL with pgvector
-5. Chat memory

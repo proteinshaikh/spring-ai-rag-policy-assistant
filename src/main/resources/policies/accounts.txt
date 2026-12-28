@@ -1,0 +1,8 @@
+Dunemark Bank account policy.
+A salary account has no minimum balance while a salary arrives every month.
+Without a salary, the minimum balance is 3,000 AED, and the fee for going below it is 25 AED a month.
+A savings account pays 2% interest a year, added every month.
+To open an account you need an Emirates ID, a passport and a salary certificate.
+To close an account, visit a branch with your Emirates ID. Closing is free after 6 months, and costs 100 AED before that.
+Statements in the app are free. A stamped paper statement costs 25 AED.
+A cheque book with 25 cheques costs 30 AED and arrives in 4 working days. Order it in the app under Services.

@@ -1,0 +1,8 @@
+Dunemark Bank credit card policy.
+The Blue card needs a monthly salary of 5,000 AED and has no yearly fee.
+The Red card needs a monthly salary of 12,000 AED and costs 300 AED a year.
+The Signature card needs a monthly salary of 25,000 AED and costs 900 AED a year.
+To apply for a credit card you need an Emirates ID, a passport and a salary certificate. A decision takes 2 working days.
+The minimum payment is 5% of the amount owed. The late payment fee is 200 AED.
+Pay the full amount by the due date and you pay no interest. Otherwise interest is 3% a month.
+Taking cash with a credit card costs 3% of the amount, at least 100 AED.
