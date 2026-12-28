@@ -21,8 +21,8 @@ import org.openpdf.text.pdf.PdfWriter;
 /** Draws a statement as a PDF. */
 final class StatementPdf {
 
-    private static final Color BLUE = new Color(0x0A3161);
-    private static final Color RED = new Color(0xB31942);
+    private static final Color INDIGO = new Color(0x211E55);
+    private static final Color GREEN = new Color(0xAACF53);
     private static final Color LINE = new Color(0xD9E0E9);
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
 
@@ -34,8 +34,8 @@ final class StatementPdf {
         PdfWriter.getInstance(document, out);
         document.open();
 
-        document.add(new Paragraph("Dunemark Bank", font(20, Font.BOLD, BLUE)));
-        document.add(new Paragraph("Account statement", font(11, Font.BOLD, RED)));
+        document.add(new Paragraph("Komorebi Bank", font(20, Font.BOLD, INDIGO)));
+        document.add(new Paragraph("Account statement", font(11, Font.BOLD, INDIGO)));
         var closing = items.isEmpty() ? opening : items.getLast().balance();
         var about = new Paragraph(16, String.join("\n",
                 DemoBank.CUSTOMER,
@@ -51,8 +51,8 @@ final class StatementPdf {
         table.setWidthPercentage(100);
         table.setHeaderRows(1); // repeated on every page
         for (var title : List.of("Date", "Description", "Amount (AED)", "Balance (AED)")) {
-            var cell = cell(title, font(9, Font.BOLD, Color.WHITE), title.contains("AED"));
-            cell.setBackgroundColor(BLUE);
+            var cell = cell(title, font(9, Font.BOLD, GREEN), title.contains("AED"));
+            cell.setBackgroundColor(INDIGO);
             table.addCell(cell);
         }
         var normal = font(9, Font.NORMAL, Color.BLACK);

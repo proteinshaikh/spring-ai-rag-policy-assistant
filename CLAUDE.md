@@ -1,6 +1,6 @@
 # Policy Assistant
 
-A learning project: RAG over fictional Dunemark Bank policies.
+A learning project: RAG over fictional Komorebi Bank policies.
 
 - Backend: Java 25, Spring Boot 4.2, Spring AI 2.1, Ollama (qwen3:4b, nomic-embed-text). Run with `./mvnw spring-boot:run`.
 - Frontend: React 19, TypeScript, Vite, in `frontend/`. Run with `npm run dev` on Node 24.

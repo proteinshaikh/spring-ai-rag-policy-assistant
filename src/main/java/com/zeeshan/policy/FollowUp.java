@@ -9,7 +9,7 @@ final class FollowUp {
     private static final int MAX_PREVIOUS = 3;
 
     // A message that names its topic can stand alone: "What is the loan fee?" but not "What is the fee?".
-    private static final Set<String> TOPICS = Set.of("account", "accounts", "card", "cards", "loan", "loans",
+    private static final Set<String> TOPICS = Set.of("account", "accounts", "card", "cards", "credit", "loan", "loans",
             "salary", "transfer", "transfers", "statement", "statements", "cheque", "savings", "branch",
             "branches", "complaint", "password", "otp", "atm", "mobile", "emirates", "balance", "job", "pin");
     private static final Set<String> POINTERS = Set.of("she", "he", "her", "his", "him", "it", "its", "that",
@@ -42,6 +42,11 @@ final class FollowUp {
         boolean newTopic = words(rewritten).stream().anyMatch(w -> TOPICS.contains(w) && !said.contains(w));
         boolean unclear = words(rewritten).stream().anyMatch(POINTERS::contains)
                 && words(rewritten).stream().noneMatch(TOPICS::contains);
+        if (policy && (lostPolicy || newTopic || unclear)) {
+            // "what documents" + "loan" finds the right rule better than two whole sentences.
+            var topics = words(previous.getLast()).stream().filter(TOPICS::contains).distinct().toList();
+            if (!topics.isEmpty()) return text + " " + String.join(" ", topics);
+        }
         return lostPolicy || newTopic || unclear
                 ? previous.getLast() + ". " + text : rewritten;
     }

@@ -28,10 +28,14 @@ final class AnswerCheck {
         var known = numbers(question + " " + String.join(" ", rules));
         boolean echo = answer.strip().equalsIgnoreCase(question.strip());
         if (!echo && known.containsAll(numbers(answer))) {
-            return answer;
+            return withoutTitle(answer);
         }
-        // Leave out the title, "Dunemark Bank loan policy."
-        return "Our policy says: " + rules.getFirst().replaceFirst("^Dunemark Bank [a-z ]+ policy\\. ", "");
+        return "Our policy says: " + withoutTitle(rules.getFirst());
+    }
+
+    /** Removes the title that PolicyLoader puts in front of each rule, such as "Personal loan policy." */
+    private static String withoutTitle(String text) {
+        return text.replaceFirst("^[A-Z][a-z ]+ policy\\. ", "");
     }
 
     static boolean numbersComeFrom(String text, String source) {

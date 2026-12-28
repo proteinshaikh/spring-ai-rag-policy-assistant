@@ -1,4 +1,4 @@
-Dunemark Bank account policy.
+Account policy.
 A salary account has no minimum balance while a salary arrives every month.
 Without a salary, the minimum balance is 3,000 AED, and the fee for going below it is 25 AED a month.
 A savings account pays 2% interest a year, added every month.

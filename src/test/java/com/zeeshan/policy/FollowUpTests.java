@@ -67,7 +67,7 @@ class FollowUpTests {
     void rewriteMustKeepAPolicyQuestion() {
         var previous = List.of("i want a credit card");
         assertThat(FollowUp.checked("i want a credit card", "which documents", previous))
-                .isEqualTo("i want a credit card. which documents");
+                .isEqualTo("which documents credit card");
         assertThat(FollowUp.checked("how long does a loan take", "how long will they take", List.of("i have a complaint")))
                 .isEqualTo("i have a complaint. how long will they take");
         assertThat(FollowUp.checked("when will the new one come", "when will the new one come", List.of("i lost my card")))

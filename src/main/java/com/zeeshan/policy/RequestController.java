@@ -18,7 +18,7 @@ class RequestController {
             case BLOCK_CARD -> "Card block requested.";
             case CALLBACK -> "Call back requested.";
         };
-        var reference = "DM-" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+        var reference = "KB-" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
         return new Receipt(reference, message);
     }
 }

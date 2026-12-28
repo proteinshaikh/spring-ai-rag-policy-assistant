@@ -1,4 +1,4 @@
-Dunemark Bank card policy.
+Card policy.
 A lost card must be blocked in the app immediately.
 A replacement card costs 75 AED and arrives in 3 working days.
 The daily ATM withdrawal limit is 10,000 AED.

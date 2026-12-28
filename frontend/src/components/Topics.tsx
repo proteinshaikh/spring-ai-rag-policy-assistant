@@ -20,7 +20,7 @@ const TOPICS = [
 export function Topics({ onAsk }: { onAsk: (question: string) => void }) {
   return (
     <section className="topics" aria-labelledby="topics-title">
-      <h2 id="topics-title">Try one of these</h2>
+      <h2 id="topics-title">Start here</h2>
       <div className="topic-grid">
         {TOPICS.map(({ title, questions }) => (
           <section className="topic" key={title}>

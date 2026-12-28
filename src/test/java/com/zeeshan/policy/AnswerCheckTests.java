@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 class AnswerCheckTests {
 
     private static final List<String> RULES = List.of(
-            "Dunemark Bank personal loan policy. The fee is 1% of the remaining amount, at most 10,000 AED.");
+            "Personal loan policy. The fee is 1% of the remaining amount, at most 10,000 AED.");
 
     @Test
     void keepsAnAnswerWithTheRightNumbers() {
@@ -20,6 +20,11 @@ class AnswerCheckTests {
     void replacesAnAnswerWithAWrongNumber() {
         assertThat(AnswerCheck.verified("Fee?", "It is 1%, up to 10,001 AED.", RULES))
                 .isEqualTo("Our policy says: The fee is 1% of the remaining amount, at most 10,000 AED.");
+    }
+
+    @Test
+    void leavesOutTheTitle() {
+        assertThat(AnswerCheck.verified("Fee?", "Personal loan policy. The fee is 1%.", RULES)).isEqualTo("The fee is 1%.");
     }
 
     @Test

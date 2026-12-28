@@ -65,7 +65,7 @@ export default function App() {
         {/* A normal link: it reloads the page, which also clears the chat. */}
         <a className="brand" href="/">
           <Logo />
-          Dunemark Bank
+          Komorebi Bank
         </a>
         <p className="section">Adam Karim</p>
       </header>
@@ -74,8 +74,8 @@ export default function App() {
       <main className={isStart ? 'start' : 'talk'}>
         {isStart ? (
           <section className="hero">
-            <h1>How can we help?</h1>
-            <p>Check your money, get a statement, or ask about cards, loans and salary.</p>
+            <h1>Hey Adam, what’s up?</h1>
+            <p>Ask anything about your money. Typos are fine, or just say it out loud.</p>
           </section>
         ) : (
           <section className="chat" aria-live="polite">
@@ -104,7 +104,7 @@ export default function App() {
       </main>
 
       <footer className="legal">
-        Answers are written by AI and can be wrong. Dunemark Bank is a fictional bank.
+        Answers are written by AI and can be wrong. Komorebi Bank is a fictional bank.
         {ONLINE_DEMO &&
           ' Some questions are sent to Google Gemini, so don’t enter personal details.'}
         {canListen && ' If you use the microphone, your browser may send your voice to its speech service.'}

@@ -1,4 +1,4 @@
-Dunemark Bank personal loan policy.
+Personal loan policy.
 A personal loan can be up to 20 times the monthly salary, for up to 48 months.
 The interest rate is 5.99% a year on the remaining amount.
 All monthly instalments together must not be more than 50% of the salary.

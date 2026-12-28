@@ -40,7 +40,7 @@ class StatementController {
         var items = bank.transactions(account, range);
         var opening = bank.balanceBefore(account, range.from());
         var body = format == Format.pdf ? StatementPdf.write(account, range, opening, items) : csv(items);
-        var name = "dunemark-statement-" + range.from() + "-to-" + range.to() + "." + format;
+        var name = "komorebi-statement-" + range.from() + "-to-" + range.to() + "." + format;
         return ResponseEntity.ok()
                 .contentType(format == Format.pdf ? MediaType.APPLICATION_PDF : new MediaType("text", "csv", StandardCharsets.UTF_8))
                 .header(HttpHeaders.CONTENT_DISPOSITION,

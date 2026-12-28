@@ -201,9 +201,9 @@ class BankingDesk {
     private Answer creditCards() {
         int salary = bank.salary().intValue();
         var offers = List.of(
-                offer("Dunemark Blue", "1% cashback on everything", 0, 5_000, salary),
-                offer("Dunemark Red", "3% cashback on groceries and fuel", 300, 12_000, salary),
-                offer("Dunemark Signature", "Airport lounges and travel cover", 900, 25_000, salary));
+                offer("Komorebi Leaf", "1% cashback on everything", 0, 5_000, salary),
+                offer("Komorebi Glow", "3% cashback on groceries and fuel", 300, 12_000, salary),
+                offer("Komorebi Signature", "Airport lounges and travel cover", 900, 25_000, salary));
         return Answer.of("Your salary of " + money(bank.salary()) + " a month meets the salary rule for "
                         + offers.stream().filter(Card.CreditCardOffer::eligible).count()
                         + " of our cards. The bank still makes the final decision.",
@@ -224,7 +224,7 @@ class BankingDesk {
                         + " and you pay no interest. If you pay only the minimum of " + money(minimum)
                         + ", there is no late fee, but interest is 3% a month.",
                 new Card.Details(List.of(
-                        new Card.Row("Card", "Dunemark Blue •••• 9034"),
+                        new Card.Row("Card", "Komorebi Leaf •••• 9034"),
                         new Card.Row("Amount owed", money(DemoBank.CARD_OUTSTANDING)),
                         new Card.Row("Minimum payment", money(minimum)),
                         new Card.Row("Due date", DAY.format(due)),
@@ -265,8 +265,8 @@ class BankingDesk {
                 ? "Your relationship manager, Ms Sara Nasser, is a woman. You can ask for a call back from her."
                 : "Your relationship manager is Ms Sara Nasser. You can also ask for a call back.";
         return Answer.of(reply,
-                new Card.Contact("Ms Sara Nasser", "Relationship manager", "800-DUNEMARK",
-                        "sara.nasser@dunemark.example", "Monday to Friday, 8 am to 5 pm"),
+                new Card.Contact("Ms Sara Nasser", "Relationship manager", "800-KOMOREBI",
+                        "sara.nasser@komorebi.example", "Monday to Friday, 8 am to 5 pm"),
                 "What are the branch opening hours?", "How do I make a complaint?");
     }
 
@@ -274,7 +274,7 @@ class BankingDesk {
         return new Answer("Block the card now so nobody can use it. A replacement costs 75 AED and arrives in 3 working days.",
                 List.of("cards.txt"),
                 new Card.Details(List.of(
-                        new Card.Row("Card", "Dunemark Blue •••• 9034")),
+                        new Card.Row("Card", "Komorebi Leaf •••• 9034")),
                         new Card.Action("Block this card", Card.RequestType.BLOCK_CARD)),
                 List.of("Show my recent transactions", "How do I report a payment I don’t recognise?"));
     }
