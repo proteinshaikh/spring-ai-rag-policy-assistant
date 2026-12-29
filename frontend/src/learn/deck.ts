@@ -21,7 +21,7 @@ function show(index: number, showAll = false) {
   get('deck-count').textContent = `${current + 1} of ${slides.length}`
   document.querySelector<HTMLElement>('.deck-line i')!.style.width = `${((current + 1) / slides.length) * 100}%`
   // Kept in the address, so a refresh in the middle of a talk returns to the same slide.
-  history.replaceState(null, '', current ? `#slide-${current + 1}` : location.pathname)
+  history.replaceState(null, '', `#slide-${current + 1}`)
 }
 
 function reveal(count: number) {
@@ -88,6 +88,7 @@ const KEYS: Record<string, () => void> = {
   Home: () => show(0),
   End: () => show(slides.length - 1),
   f: toggleFull,
+  Escape: close, // in full screen the browser uses the first Escape to leave it
   n: toggleNotes,
 }
 
@@ -98,10 +99,7 @@ addEventListener('keydown', (event) => {
   }
   const target = event.target as HTMLElement
   const action = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key]
-  // Lower on the page the keys must scroll and type as usual.
-  const { top, bottom } = deck.getBoundingClientRect()
-  const inView = top > -innerHeight / 2 && bottom > innerHeight / 2
-  if (!action || !inView || event.ctrlKey || event.metaKey || event.altKey) return
+  if (deck.hidden || !action || event.ctrlKey || event.metaKey || event.altKey) return
   if (target.closest('input, select, textarea') || (event.key === ' ' && target.closest('button, a, summary'))) return
   event.preventDefault()
   action()
@@ -116,4 +114,31 @@ get('deck-full').hidden = !document.fullscreenEnabled
 document.addEventListener('fullscreenchange', () => {
   get('deck-full').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'
 })
-show(Number(/^#slide-(\d+)$/.exec(location.hash)?.[1] ?? 1) - 1)
+
+// While the slides are open, the page behind cannot be reached with the keyboard.
+const others = [...document.body.children].filter((element) => element !== deck && element.tagName !== 'SCRIPT')
+
+function open(slide: number) {
+  dispatchEvent(new Event('present')) // pauses the animation
+  deck.hidden = false
+  others.forEach((element) => element.toggleAttribute('inert', true))
+  deck.focus()
+  show(slide)
+}
+
+function close() {
+  if (document.fullscreenElement) document.exitFullscreen()
+  deck.hidden = true
+  others.forEach((element) => element.removeAttribute('inert'))
+  history.replaceState(null, '', location.pathname)
+  get('present').focus()
+}
+
+get('present').addEventListener('click', () => {
+  open(0)
+  // Some browsers refuse full screen. The slides still cover the whole window.
+  deck.requestFullscreen?.().catch(() => {})
+})
+get('deck-close').addEventListener('click', close)
+const saved = /^#slide-(\d+)$/.exec(location.hash)
+if (saved) open(Number(saved[1]) - 1)

@@ -260,6 +260,10 @@ strong.wrong {
   grid-template-columns: 6.6em minmax(0, 1fr) 3em;
 }
 
+.chart.models-size div {
+  grid-template-columns: 8em minmax(0, 1fr) 3em;
+}
+
 .example {
   margin: 0;
   padding: 12px 16px;

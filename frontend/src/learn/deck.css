@@ -1,23 +1,22 @@
-/* The presentation fills the window. All sizes follow the slide area, so it also fits a projector. */
+/* The presentation covers the page. All sizes follow the slide area, so it also fits a projector. */
 #deck {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto auto;
-  height: calc(100dvh - 68px);
-  min-height: 520px;
   color: #fff;
   background: var(--in);
   outline: none;
 }
 
-/* On a phone the top bar has two rows. */
-@media (max-width: 460px) {
-  #deck {
-    height: calc(100dvh - 126px);
-  }
+#deck[hidden] {
+  display: none;
 }
 
-#deck:fullscreen {
-  height: 100%;
+/* The page behind must not scroll. */
+html:has(#deck:not([hidden])) {
+  overflow: hidden;
 }
 
 #slides {
