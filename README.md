@@ -215,6 +215,8 @@ curl -X POST localhost:8080/ask -H "Content-Type: application/json" \
 
 `GET /search?q=...` shows the raw similarity scores. It is for tuning, and is switched off in the online demo.
 
+`GET /health` returns `{"status":"UP"}` while the app is running. It does not check the AI model, so it uses no quota.
+
 ## Run the online demo version locally
 
 One Docker image holds the React page and the API. You need Docker and a Gemini API key. Never write the key to a file in this repo.

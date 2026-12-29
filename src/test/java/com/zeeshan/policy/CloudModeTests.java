@@ -62,6 +62,12 @@ class CloudModeTests {
     }
 
     @Test
+    void healthIsUpEvenWhenGeminiIsDown() throws Exception {
+        mvc.perform(get("/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UP"));
+        verify(policyLoader, never()).ensureLoaded();
+    }
+
+    @Test
     void longOrEmptyQuestionNeverReachesGemini() throws Exception {
         ask("x".repeat(301), "10.0.0.2").andExpect(status().isBadRequest());
         ask("  ", "10.0.0.2").andExpect(status().isBadRequest());
