@@ -1,4 +1,4 @@
-import { startTransition, useActionState, useEffect, useOptimistic, useRef, useState } from 'react'
+import { startTransition, useActionState, useEffect, useEffectEvent, useOptimistic, useRef, useState } from 'react'
 import { AskError, askAssistant } from './api'
 import { Comparison } from './components/Comparison'
 import { Composer } from './components/Composer'
@@ -64,6 +64,15 @@ export default function App() {
     inputRef.current?.focus()
   }
 
+  // The demo links in the presentation open the chat with a question, such as /?ask=balance.
+  const askFromLink = useEffectEvent(() => {
+    const question = new URLSearchParams(location.search).get('ask')?.trim()
+    if (!question) return
+    history.replaceState(null, '', '/') // so a refresh does not ask again
+    ask(question.slice(0, 300))
+  })
+  useEffect(() => askFromLink(), [])
+
   const isStart = shownChat.length === 0
 
   return (
@@ -83,9 +92,12 @@ export default function App() {
           <section className="hero">
             <h1>Hey Adam, what’s up?</h1>
             <p>Ask anything about your money. Typos are fine, or just say it out loud.</p>
-            <a className="learn-link" href="/learn.html">
-              Learn how this project works
-            </a>
+            <div className="hero-buttons">
+              <Comparison online={ONLINE_DEMO} />
+              <a className="hero-button" href="/learn.html">
+                Learn how this project works
+              </a>
+            </div>
           </section>
         ) : (
           <section className="chat" aria-live="polite">
@@ -117,7 +129,6 @@ export default function App() {
         />
 
         {isStart && <ThemePicker />}
-        {isStart && <Comparison online={ONLINE_DEMO} />}
         {isStart && <Topics onAsk={(question) => ask(question)} />}
       </main>
 

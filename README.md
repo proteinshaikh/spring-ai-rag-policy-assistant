@@ -6,9 +6,9 @@ Type or say what you need, typos included, and get your balance, a statement or 
 
 **[Open the live demo](https://spring-ai-rag-policy-assistant.onrender.com/)**. It runs on a free server that sleeps when idle, so the first visit can take a minute or more. Questions are sent to Google Gemini, so please don't type personal details.
 
-**Is it safe?** The home page compares ChatGPT and this assistant side by side, in plain words: where the question goes, where the answer comes from, who sees the account and who checks the answer.
+**Is it safe?** Press **Is it safe? Compare with ChatGPT** on the home page. A popup shows what happens at each stage in both, in plain words and in technical words.
 
-**New to AI?** Press **Learn how this project works** on the home page, or [open the guide](https://spring-ai-rag-policy-assistant.onrender.com/learn.html). It shows one simple step at a time, with real data: how a question is answered, how the documents are prepared, and how an LLM is made. The full guide explains LLMs, RAG, embeddings, vector search, prompts and guardrails from scratch. It also has quick answers to common beginner questions, such as “Is Ollama made by Meta?”
+**New to AI?** Press **Learn how this project works** on the home page, or [open the guide](https://spring-ai-rag-policy-assistant.onrender.com/learn.html). It opens as an 11-slide presentation that you can show in a meeting: use → for the next point, ↓ for the next slide, `I` for a list of all slides, `F` for full screen and `N` for speaker notes. The slides are plain HTML in `frontend/learn.html`. Below the slides, one short guide gives the details in the same order, with charts made from real measurements.
 
 A full-stack app (Spring Boot API and React chat page) for a bank chat assistant. It answers policy questions from a set of documents, using retrieval-augmented generation (RAG), and handles everyday requests such as balance, statements, spending, salary, cards and loans for one invented customer. By default it runs fully on a local machine, with no API key. It can also run as an online demo that uses Google Gemini.
 
