@@ -61,6 +61,8 @@ class IntentMatcherTests {
             How do I get a salary transfer letter?              | POLICY
             Can I repay my loan early?                          | POLICY
             What are the branch opening hours?                  | POLICY
+            the shop took the payment twice                     | POLICY
+            my card was charged twice                           | POLICY
             How do I make a complaint?                          | POLICY
             How do I report a payment I don’t recognise?        | POLICY
             i resigned from my job what happens to my loan      | POLICY
@@ -71,7 +73,7 @@ class IntentMatcherTests {
 
     @Test
     void leavesTheRestToTheModel() {
-        assertThat(IntentMatcher.match("the shop took the payment twice")).isEmpty();
+        assertThat(IntentMatcher.match("someone nicked my wallet")).isEmpty();
         assertThat(IntentMatcher.match("can i call him today")).isEmpty();
         assertThat(IntentMatcher.match("12345")).isEmpty();
     }

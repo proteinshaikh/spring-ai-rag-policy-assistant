@@ -21,7 +21,7 @@ final class IntentMatcher {
             "rates", "refund", "refunded", "failed", "password", "otp", "document", "documents", "certificate",
             "letter", "replacement", "eligibility", "close", "early", "international", "dispute",
             "job", "resign", "resigned", "recognise", "recognize",
-            "complaint", "branch", "branches", "hours");
+            "twice", "duplicate", "complaint", "branch", "branches", "hours");
 
     private final List<String> words;
 
