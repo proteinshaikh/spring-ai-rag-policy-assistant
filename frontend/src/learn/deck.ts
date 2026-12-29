@@ -1,3 +1,5 @@
+import { pageInView, reel } from './reel'
+
 // Runs the slides in learn.html. To change a slide, edit the HTML: no code needed.
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 
@@ -13,10 +15,16 @@ let current = 0
 let shown = 0
 
 function show(index: number, showAll = false) {
-  current = Math.max(0, Math.min(index, slides.length - 1))
-  slides.forEach((slide, i) => (slide.hidden = i !== current))
+  const slide = Math.max(0, Math.min(index, slides.length - 1))
+  slides.forEach((element, i) => (element.hidden = !reel.matches && i !== slide))
+  if (reel.matches) slides[slide].scrollIntoView()
+  else get('slides').scrollTo(0, 0)
+  enter(slide, showAll || reel.matches)
+}
+
+function enter(slide: number, showAll: boolean) {
+  current = slide
   reveal(showAll ? parts(slides[current]).length : 0)
-  get('slides').scrollTo(0, 0)
   get('notes').textContent = slides[current].querySelector('aside')!.textContent
   get('deck-count').textContent = `${current + 1} of ${slides.length}`
   document.querySelector<HTMLElement>('.deck-line i')!.style.width = `${((current + 1) / slides.length) * 100}%`
@@ -74,6 +82,20 @@ function openIndex() {
   index.showModal()
   links[current].focus()
 }
+
+// In the reel all slides are in one long list, and the swipe chooses the slide.
+// It waits for the end of the swipe, because a change during it makes the browser snap back.
+let settle = 0
+get('slides').addEventListener('scroll', () => {
+  clearTimeout(settle)
+  settle = window.setTimeout(() => {
+    if (deck.hidden || !reel.matches) return
+    const slide = pageInView(get('slides'), slides)
+    if (slide !== current) enter(slide, true)
+  }, 120)
+})
+reel.addEventListener('change', () => deck.hidden || show(current, true))
+slides.forEach((slide) => parts(slide).forEach((part, i) => part.style.setProperty('--i', String(i + 1))))
 
 // PageUp and PageDown are the keys that presentation clickers send.
 const KEYS: Record<string, () => void> = {

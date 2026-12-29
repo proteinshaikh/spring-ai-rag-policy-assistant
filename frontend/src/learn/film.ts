@@ -1,3 +1,4 @@
+import { pageInView, reel } from './reel'
 import data from './scores.json'
 
 // The animation at the top of learn.html. Everything is a function of the time in seconds, so
@@ -223,6 +224,36 @@ stage.innerHTML = `
     text(330, 270, 'Numbers in the 4 rules', 'small') + ['5', '200', '1', '10000', '30', '10'].map((n, i) => label(box([330, 390, 470, 530, 620, 680][i], 284, [50, 70, 50, 80, 50, 50][i], 50, 10), i === 1 ? 'f-ok' : 'f-rule', n, 'mono strong')).join('') + arrow('M146 309H320'))}
   ${group('f-done', text(400, 400, '✓ Every number is known', 'mid huge good') + text(400, 450, '{"answer": "The late payment fee is 200 AED."}', 'mid mono'))}`
 
+// On a phone the whole picture is too small to read, so a camera follows the action.
+// Each shot: seconds into the step, then x, y and width of the part to show.
+const SHOTS: Record<Id, [number, number, number, number][]> = {
+  cut: [[0, 20, 40, 500], [2.6, 300, 70, 495]],
+  numbers: [[0, 15, 130, 420], [4.6, 335, 50, 440]],
+  store: [[0, 34, 40, 520], [4, 238, 40, 530]],
+  ask: [[0, 20, 50, 450], [3.3, 370, 70, 415]],
+  sort: [[0, 190, 5, 420], [1.4, 15, 110, 390], [3.4, 400, 110, 390]],
+  compare: [[0, 5, 30, 410], [4.4, 5, 110, 400], [6.6, 295, 40, 520]],
+  find: [[0, 295, 40, 520], [4, 10, 145, 400]],
+  prompt: [[0, 95, 0, 590]],
+  tokens: [[0, 30, 35, 490], [5.4, 285, 35, 490]],
+  layers: [[0, 25, 20, 560], [7, 300, 90, 460]],
+  choose: [[0, 12, 40, 390], [2, 12, 130, 390], [5.2, 398, 40, 390], [7.4, 385, 92, 420]],
+  write: [[0, 255, 30, 510], [3.6, 30, 30, 520], [7.4, 255, 30, 510]],
+  check: [[0, 75, 10, 580], [4.2, 50, 120, 450], [5.4, 300, 120, 450], [6.6, 150, 60, 500]],
+}
+
+function camera(time: number, scene: number) {
+  const shots = SHOTS[SCENES[scene].id]
+  let [, x, y, width] = shots[0]
+  for (const [at, ...to] of shots.slice(1)) {
+    const k = move(time, starts[scene] + at, 0.9)
+    x = mix(x, to[0], k)
+    y = mix(y, to[1], k)
+    width = mix(width, to[2], k)
+  }
+  return [x, y, width, width * 0.87].map((value) => value.toFixed(1)).join(' ')
+}
+
 const show = (id: string, opacity: number) => get(id).setAttribute('opacity', opacity.toFixed(3))
 function put(id: string, { x, y, w, h, r }: Box) {
   const element = get(id)
@@ -357,28 +388,37 @@ function draw(time: number) {
 
   const scene = starts.findLastIndex((start) => time >= start)
   if (scene !== shownScene) showScene(scene)
+  stage.setAttribute('viewBox', reel.matches ? camera(time, scene) : '0 0 800 520')
+  buttons[scene].style.setProperty('--done', String(clamp((time - starts[scene]) / (sceneEnd(scene) - starts[scene]))))
   get('film-line').style.width = `${(time / END) * 100}%`
 }
 
 let shownScene = -1
 let time = 0
 let last = 0
+let held = 0
+let moving = false
+const HOLD = 1.8
+// Just before the picture fades into the next step.
+const sceneEnd = (scene: number) => (starts[scene + 1] ?? END) - 0.6
 let playing = false
 const buttons = SCENES.map(({ name }, i) => {
   const item = document.createElement('li')
   item.innerHTML = `<button type="button">${name}</button>`
   get('film-steps').append(item)
   const button = item.querySelector('button')!
-  button.addEventListener('click', () => {
-    // Without motion, show the finished picture of the step.
-    if (still.matches) jump((starts[i + 1] ?? END) - 0.6)
-    else {
-      jump(starts[i])
-      play()
-    }
-  })
+  button.addEventListener('click', () => (reel.matches ? pages[i].scrollIntoView() : start(i)))
   return button
 })
+// The text of each step, as one page of the reel.
+get('reel').innerHTML = SCENES.map(
+  ({ name, text: sentence, word, facts, code }, i) => `<article><div class="caption">
+    <h2>${i + 1}. ${name}</h2><p>${sentence}</p>
+    <details><summary>What really happens</summary><ul>${facts.map((fact) => `<li>${fact}</li>`).join('')}</ul>
+    <p class="word">Technical name: <b>${word}</b><br />Code: <code>${code}</code></p></details>
+    ${i === 0 ? '<p class="swipe">Swipe up ↑</p>' : ''}</div></article>`,
+).join('')
+const pages = [...get('reel').children] as HTMLElement[]
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 
 function showScene(scene: number) {
@@ -392,16 +432,40 @@ function showScene(scene: number) {
   buttons.forEach((button, i) => button.toggleAttribute('aria-current', i === scene))
 }
 
+function start(scene: number) {
+  // Without motion, show the finished picture of the step.
+  if (still.matches) jump(sceneEnd(scene))
+  else {
+    jump(starts[scene])
+    play()
+  }
+}
+
 function jump(to: number) {
   time = to
+  held = 0
   draw(time)
 }
 
 function frame(now: number) {
   if (!playing) return
   // The first frame can be a little older than play(), and a hidden tab sends no frames.
-  time = Math.min(END, time + clamp((now - last) / 1000 / 0.1) * 0.1)
+  const passed = clamp((now - last) / 1000 / 0.1) * 0.1
   last = now
+  if (moving) {
+    requestAnimationFrame(frame)
+    return
+  }
+  if (reel.matches) {
+    // A reel repeats its step until the next swipe, after a moment to look at the result.
+    const end = sceneEnd(shownScene)
+    if (time + passed < end) time += passed
+    else {
+      time = end
+      held += passed
+      if (held > HOLD) jump(starts[shownScene])
+    }
+  } else time = Math.min(END, time + passed)
   draw(time)
   if (time >= END) pause()
   else requestAnimationFrame(frame)
@@ -421,7 +485,43 @@ function pause() {
   get('film-play').textContent = time >= END ? 'Play again' : 'Play'
 }
 
-get('film-play').addEventListener('click', () => (playing ? pause() : play()))
+const toggle = () => (playing ? pause() : play())
+get('film-play').addEventListener('click', toggle)
+stage.addEventListener('click', () => reel.matches && toggle())
+
+// In the reel the swipe chooses the step. The page after the last step is the details.
+const all = [...pages, get('details')]
+let page = 0
+function swiped() {
+  if (!reel.matches) return
+  const now = pageInView(document.body, all)
+  if (now === page) return
+  page = now
+  if (page < pages.length) start(page)
+  else pause()
+}
+// The picture waits during a swipe. Each new frame would make the browser snap back to the old step.
+let settle = 0
+function moved() {
+  moving = reel.matches
+  clearTimeout(settle)
+}
+function rested() {
+  moved()
+  settle = window.setTimeout(() => {
+    moving = false
+    swiped()
+  }, 120)
+}
+document.body.addEventListener('touchstart', moved, { passive: true })
+document.body.addEventListener('touchend', rested)
+document.body.addEventListener('touchcancel', rested)
+document.body.addEventListener('scroll', rested)
+reel.addEventListener('change', () => {
+  page = shownScene
+  if (reel.matches) pages[page].scrollIntoView()
+  draw(time)
+})
 addEventListener('present', pause)
 draw(0)
 if (!still.matches && !location.hash) play()

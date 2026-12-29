@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/src/learn/learn.css" />
     <link rel="stylesheet" href="/src/learn/deck.css" />
     <link rel="stylesheet" href="/src/learn/film.css" />
+    <link rel="stylesheet" href="/src/learn/reel.css" />
     <script type="module" src="/src/learn/deck.ts"></script>
     <script type="module" src="/src/learn/film.ts"></script>
     <script type="module" src="/src/learn/learn.ts"></script>
@@ -26,9 +27,10 @@
 <a class="button" href="/">Try the assistant</a>
 </header>
 <section class="band film">
+<div class="film-stage">
 <div class="film-head">
 <h1>How does this AI work?</h1>
-<button type="button" class="main" id="present">Present the slides</button>
+<button type="button" class="main" id="present"><span class="desktop">Present the slides</span><span class="phone">Slides</span></button>
 </div>
 <div class="film-body">
 <svg id="film" viewBox="0 0 800 520" role="img" aria-label="Animation: bank rules are cut into pieces and turned into numbers. The closest rules and the question form a prompt. Qwen writes the answer and software checks it."></svg>
@@ -44,9 +46,12 @@
 <div class="film-track"><i id="film-line"></i></div>
 <div><button type="button" class="main" id="film-play">Play</button><ol id="film-steps"></ol></div>
 </div>
+<a class="phone film-more" href="#details">Details</a>
+</div>
+<div id="reel" class="phone"></div>
 </section>
 
-<main class="band">
+<main class="band" id="details">
 <h2 class="title">The details, step by step</h2>
 <p class="key"><span class="you">You</span><span class="soft">Bank software</span><span class="rule">Bank rules</span><span class="ai">AI</span></p>
 <nav aria-label="Chapters"><a href="#model">Model</a><a href="#teach">Training</a><a href="#chunks">Chunks</a><a href="#vectors">768 numbers</a><a href="#search">Search</a><a href="#prompt">Prompt</a><a href="#check">Check</a><a href="#calls">AI calls</a><a href="#where">Laptop or cloud</a><a href="#questions">Questions</a></nav>
@@ -248,7 +253,8 @@
 <section class="slide middle">
 <h1>How does this AI work?</h1>
 <p class="big">A bank assistant that answers from the bank’s own rules.</p>
-<p class="hint">→ next point &nbsp; ↓ next slide &nbsp; I all slides</p>
+<p class="hint phone">Swipe up ↑</p>
+<p class="hint desktop">→ next point &nbsp; ↓ next slide &nbsp; I all slides</p>
 <aside>Most of you have tried ChatGPT. It feels like magic. In the next 10 minutes I will show you what happens inside, and how a bank can use it safely.</aside>
 </section>
 
