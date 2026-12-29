@@ -6,6 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>Komorebi Bank | Help</title>
+    <script>
+      // Before the first paint, so the page never flashes in the wrong colours.
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('theme') ?? ''
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

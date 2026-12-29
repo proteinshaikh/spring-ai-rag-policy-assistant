@@ -1,8 +1,10 @@
 import { startTransition, useActionState, useEffect, useOptimistic, useRef, useState } from 'react'
 import { AskError, askAssistant } from './api'
+import { Comparison } from './components/Comparison'
 import { Composer } from './components/Composer'
 import { ExchangeView } from './components/ExchangeView'
 import { Logo } from './components/Logo'
+import { ThemePicker } from './components/ThemePicker'
 import { Topics } from './components/Topics'
 import type { Exchange, Language } from './types'
 import { canListen, speak, stopSpeaking, VOICE_LANGUAGES } from './voice'
@@ -81,6 +83,9 @@ export default function App() {
           <section className="hero">
             <h1>Hey Adam, what’s up?</h1>
             <p>Ask anything about your money. Typos are fine, or just say it out loud.</p>
+            <a className="learn-link" href="/learn.html">
+              Learn how this project works
+            </a>
           </section>
         ) : (
           <section className="chat" aria-live="polite">
@@ -111,6 +116,8 @@ export default function App() {
           onSpeak={(question) => ask(question, { spoken: true })}
         />
 
+        {isStart && <ThemePicker />}
+        {isStart && <Comparison online={ONLINE_DEMO} />}
         {isStart && <Topics onAsk={(question) => ask(question)} />}
       </main>
 

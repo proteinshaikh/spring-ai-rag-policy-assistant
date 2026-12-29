@@ -1,17 +1,4 @@
 :root {
-  color-scheme: light dark;
-  /* Two traditional Japanese colours. Everything else is a lighter or darker step of them. */
-  --konkikyo: #211e55; /* deep bellflower */
-  --moegi: #aacf53; /* spring leaves */
-  --page: light-dark(#f6f8ec, #131130);
-  --surface: light-dark(#ffffff, #211e55);
-  --ink: light-dark(#211e55, #f3f6e6);
-  --muted: light-dark(#5f5c85, #b9b6dc);
-  --line: light-dark(#d5d4e6, #45418a);
-  --edge: light-dark(#211e55, #6f6ab8);
-  --action: light-dark(#211e55, #aacf53);
-  --tint: light-dark(#e6f0c9, #35317a);
-  --alert: light-dark(#a12d22, #f3a59b);
   --gutter: max(1.25rem, calc((100% - 60rem) / 2));
   --gutter-chat: max(1.25rem, calc((100% - 46rem) / 2));
   font: 1rem/1.55 'Nunito Variable', system-ui, sans-serif;
@@ -52,7 +39,7 @@ button {
   gap: 1rem;
   padding: 0.9rem var(--gutter);
   color: #fff;
-  background: var(--konkikyo);
+  background: var(--deep);
 
   .brand {
     display: flex;
@@ -73,8 +60,8 @@ button {
     padding: 0.25rem 0.9rem;
     font-size: 0.95rem;
     font-weight: 800;
-    color: var(--konkikyo);
-    background: var(--moegi);
+    color: var(--deep);
+    background: var(--bright);
     border-radius: 2rem;
   }
 }
@@ -87,6 +74,8 @@ button {
 
 /* Start page: hero, search box over its lower edge, then topics. */
 .start {
+  /* Keeps the hidden labels inside, so they cannot stretch the page. */
+  position: relative;
   overflow-y: auto;
 
   .composer {
@@ -102,8 +91,8 @@ button {
 .hero {
   padding: clamp(2.5rem, 9vh, 5rem) 1.25rem clamp(4.5rem, 11vh, 6rem);
   text-align: center;
-  color: var(--konkikyo);
-  background: var(--moegi);
+  color: var(--deep);
+  background: var(--bright);
 
   h1 {
     font-size: clamp(2.6rem, 8vw, 5rem);
@@ -121,8 +110,244 @@ button {
   }
 }
 
+.learn-link {
+  display: inline-block;
+  margin-top: 1.25rem;
+  padding: 0.6rem 1.25rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: #fff;
+  background: var(--deep);
+  border-radius: 2rem;
+
+  &:hover {
+    background: color-mix(in oklab, var(--deep), white 15%);
+  }
+
+  &:focus-visible {
+    outline-color: var(--deep);
+  }
+}
+
+.themes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1.75rem 1.25rem 0;
+  border: 0;
+
+  legend {
+    float: left;
+    margin-right: 0.5rem;
+    font-weight: 800;
+  }
+
+  label {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+  }
+
+  /* The radio button itself is drawn as a circle in two colours. */
+  input {
+    appearance: none;
+    width: 2rem;
+    height: 2rem;
+    background: linear-gradient(135deg, var(--bright) 50%, var(--deep) 50%);
+    border: 2px solid var(--page);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--line);
+    cursor: pointer;
+  }
+
+  input:checked {
+    width: 2.3rem;
+    height: 2.3rem;
+    box-shadow: 0 0 0 3px var(--ink);
+  }
+
+  .theme-name {
+    min-width: 8.5rem;
+    margin-left: 0.4rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 40rem) {
+    legend,
+    .theme-name {
+      width: 100%;
+      margin: 0;
+      text-align: center;
+    }
+  }
+}
+
+/* ChatGPT on the left, our assistant on the right, also on a phone. */
+.compare {
+  padding: 2.75rem var(--gutter) 1rem;
+
+  h2 {
+    font-size: clamp(1.6rem, 4.2vw, 2.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  h2 span {
+    display: block;
+  }
+
+  .asked {
+    width: fit-content;
+    margin: 1.25rem auto;
+    padding: 0.6rem 1.2rem;
+    font-weight: 800;
+    color: var(--deep);
+    background: var(--bright);
+    border-radius: 1.5rem 1.5rem 0.35rem 1.5rem;
+  }
+
+  .sides,
+  .stage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(0.6rem, 2vw, 1.25rem);
+  }
+
+  .sides {
+    font-size: 1.2rem;
+    font-weight: 900;
+    text-align: center;
+  }
+
+  .stage {
+    margin-top: 1rem;
+  }
+
+  h3 {
+    grid-column: 1 / -1;
+    margin-bottom: 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .them,
+  .us {
+    padding: clamp(0.9rem, 2.5vw, 1.4rem);
+    border: 2px solid var(--line);
+    border-radius: 1.5rem;
+  }
+
+  .them {
+    color: var(--muted);
+  }
+
+  .us {
+    color: #fff;
+    background: var(--deep);
+    border-color: var(--edge);
+  }
+
+  strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: clamp(1.1rem, 2.8vw, 1.5rem);
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  .us strong {
+    color: var(--bright);
+  }
+
+  .never {
+    margin-top: 1.75rem;
+    padding: 1.4rem;
+    color: var(--deep);
+    background: var(--bright);
+    border-radius: 1.5rem;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 2rem;
+    padding: 0;
+    font-size: 1.25rem;
+    font-weight: 900;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  li svg {
+    width: 1.3rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  /* Wide screens: the question on the left, so all four rows fit in one look. */
+  @media (min-width: 56rem) {
+    .sides,
+    .stage {
+      grid-template-columns: 13rem repeat(2, minmax(0, 1fr));
+    }
+
+    .sides p:first-child {
+      grid-column: 2;
+    }
+
+    .stage {
+      margin-top: 0.7rem;
+    }
+
+    .stage h3 {
+      grid-column: 1;
+      align-self: center;
+      margin: 0;
+      text-align: left;
+    }
+
+    .them,
+    .us {
+      padding: 0.9rem 1.3rem;
+    }
+
+    .never {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.25rem;
+
+      h3 {
+        margin: 0;
+      }
+    }
+  }
+
+  .note {
+    max-width: 48rem;
+    margin: 1rem auto 0;
+    text-align: center;
+  }
+}
+
 .topics {
-  padding: 3rem var(--gutter);
+  padding: 2rem var(--gutter);
 
   h2 {
     margin-bottom: 1rem;
@@ -213,8 +438,8 @@ button {
   max-width: 80%;
   padding: 0.65rem 1rem;
   font-weight: 700;
-  color: var(--konkikyo);
-  background: var(--moegi);
+  color: var(--deep);
+  background: var(--bright);
   border-radius: 1.5rem 1.5rem 0.35rem 1.5rem;
   overflow-wrap: anywhere;
 }
@@ -231,7 +456,7 @@ button {
   width: 2.25rem;
   height: 2.25rem;
   color: #fff;
-  background: var(--konkikyo);
+  background: var(--deep);
   border-radius: 50%;
 
   .logo {
@@ -337,8 +562,8 @@ ul.card {
 
   .in {
     padding: 0 0.6rem;
-    color: var(--konkikyo);
-    background: var(--moegi);
+    color: var(--deep);
+    background: var(--bright);
     border-radius: 1rem;
   }
 }
@@ -408,8 +633,8 @@ ul.card {
   padding: 0.55rem 1.1rem;
   font-weight: 600;
   text-decoration: none;
-  color: var(--konkikyo);
-  background: var(--moegi);
+  color: var(--deep);
+  background: var(--bright);
   border: 2px solid var(--edge);
   border-radius: 2rem;
 
@@ -538,14 +763,14 @@ ul.card {
     min-width: 5.5rem;
     padding: 0 1.25rem;
     font-weight: 800;
-    color: var(--konkikyo);
-    background: var(--moegi);
+    color: var(--deep);
+    background: var(--bright);
     border: 2px solid var(--edge);
     border-radius: 2rem;
   }
 
   button:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--moegi), white 25%);
+    background: color-mix(in oklab, var(--bright), white 25%);
   }
 
   button:disabled {
@@ -565,8 +790,8 @@ ul.card {
   }
 
   &[aria-pressed='true'] {
-    color: var(--konkikyo);
-    background: var(--moegi);
+    color: var(--deep);
+    background: var(--bright);
     animation: breathe 0.8s ease-in-out infinite alternate;
   }
 

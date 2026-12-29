@@ -1,0 +1,202 @@
+// The text of the step-by-step stories. "in" and "out" are real data, captured from qwen3:4b and nomic-embed-text.
+
+export type Step = {
+  name: string
+  /** One short sentence in everyday words. */
+  what: string
+  /** The word that AI people use for it. */
+  word: string
+  in: string
+  out: string
+  why: string
+  examples: string
+  make: string
+  here: string
+  wrong: string
+}
+
+export const STORIES: { title: string; steps: Step[] }[] = [
+  {
+    title: 'How does it answer me?',
+    steps: [
+      {
+        name: 'You ask',
+        what: 'You type a question, or say it out loud.',
+        word: 'prompt or query',
+        in: 'You press Ask',
+        out: 'What is the late payment fee?',
+        why: 'Computers do not understand words. Every step after this one works out what you mean.',
+        examples: '“balnce” has a typo. “كم رصيدي” is Arabic. “what is the fee” needs your earlier question.',
+        make: 'React sends the text to Spring Boot with POST /ask. For voice, the browser turns your speech into text first.',
+        here: 'Composer.tsx, voice.ts and api.ts. A question can have up to 300 characters.',
+        wrong: 'Slang, typos, or a question that is too short to understand alone.',
+      },
+      {
+        name: 'Find the rule',
+        what: 'The app looks through the bank’s rules and picks the 4 closest ones.',
+        word: 'vector search, or retrieval',
+        in: 'What is the late payment fee?',
+        out: 'The late payment fee is 200 AED.',
+        why: 'The model must see the right rule. Sending every document would be slow, and the rule could get lost.',
+        examples: 'The late fee rule scored 0.755. The next one, about a late salary, scored 0.620. A higher score is closer in meaning.',
+        make: 'Choose how many lines to keep (top K) and the lowest score to accept (threshold). Test with good and bad questions.',
+        here: 'Top K is 4 and the threshold is 0.55, measured for this embedding model.',
+        wrong: 'If the right line is not found, even the best LLM cannot answer. Check this stage first.',
+      },
+      {
+        name: 'Give it to the AI',
+        what: 'The app hands the AI your question and those rules together.',
+        word: 'prompt',
+        in: 'Your question and the rules',
+        out: 'Answer only from these rules.\nRule: The late payment fee is 200 AED.\nQuestion: What is the late payment fee?',
+        why: 'An LLM remembers nothing between calls. Everything it needs must be in this text.',
+        examples: 'The system prompt holds the rules. The user message holds the question. Some prompts also show example answers.',
+        make: 'Write short, clear rules. Say what to do when the answer is missing. Test, change one thing, test again.',
+        here: 'RagConfig.java holds the rules. Spring AI’s QuestionAnswerAdvisor adds the lines.',
+        wrong: 'The model may ignore a rule. A prompt is a request, not a lock.',
+      },
+      {
+        name: 'The AI writes',
+        what: 'The AI reads the rules and writes an answer, one small piece at a time.',
+        word: 'LLM, large language model',
+        in: 'The question and the rules',
+        out: 'The late payment fee is 200 AED.',
+        why: 'Search only finds a line. The LLM reads it and answers your exact question in normal words.',
+        examples: 'GPT from OpenAI, Claude from Anthropic, Gemini from Google, Llama from Meta, Qwen from Alibaba, and Mistral.',
+        make: 'See the third story above: “How is an LLM made?”',
+        here: 'qwen3:4b on a laptop, gemini-3.5-flash-lite online. Temperature is 0 on the laptop, so it picks the most likely token.',
+        wrong: 'It can invent facts. Asked without the policy, our local model said: “5% of the overdue amount, with a minimum fee of AED 50.00”.',
+      },
+      {
+        name: 'Java checks',
+        what: 'Normal code makes sure every number really is in the rules. Then you see the answer.',
+        word: 'guardrail',
+        in: 'The late payment fee is 200 AED.',
+        out: '200 is in the rules ✓',
+        why: 'A wrong fee looks as confident as a right one. The customer cannot tell the difference.',
+        examples: 'Checking numbers, hiding private data, blocking unsafe topics, or asking a person to approve.',
+        make: 'List the mistakes that would hurt most. Write a plain check for each one, with tests.',
+        here: 'AnswerCheck.java. If a number is not in the policy, the customer gets the policy text instead.',
+        wrong: 'It checks numbers only. “Credit card” in place of “debit card” would get through.',
+      },
+    ],
+  },
+  {
+    title: 'How does it know the bank’s rules?',
+    steps: [
+      {
+        name: 'Write the rules',
+        what: 'People at the bank write the true facts in simple text files.',
+        word: 'knowledge base',
+        in: 'People at the bank write the rules',
+        out: '7 text files, such as credit-cards.txt',
+        why: 'The model never saw this bank’s rules while it was trained.',
+        examples: 'PDFs, web pages, help articles, product sheets or a database.',
+        make: 'Collect the documents, remove old versions, and give each one an owner who keeps it correct.',
+        here: 'src/main/resources/policies. All of them are invented.',
+        wrong: 'If the document is old, the answer is wrong, even when the AI works perfectly.',
+      },
+      {
+        name: 'Cut them up',
+        what: 'Each file is cut into small pieces, one rule in each.',
+        word: 'chunks',
+        in: 'The late payment fee is 200 AED.',
+        out: 'Credit card policy. … The late payment fee is 200 AED.',
+        why: 'One small piece has one clear meaning, so search can match it well.',
+        examples: 'One rule, one paragraph, or a few hundred words with some overlap.',
+        make: 'Cut where a topic ends. Keep the title with each piece, so that it makes sense alone.',
+        here: 'PolicyLoader.java makes one chunk from each line, with the file’s title in front.',
+        wrong: 'Too big mixes topics. Too small loses the meaning.',
+      },
+      {
+        name: 'Turn into numbers',
+        what: 'A small AI turns each piece into a list of numbers that stands for its meaning.',
+        word: 'embedding, or vector',
+        in: 'Credit card policy. … The late payment fee is 200 AED.',
+        out: '[0.074, 0.013, -0.188, -0.017, … 764 more]',
+        why: 'Texts with similar meaning get similar numbers, even when they use different words.',
+        examples: '“I lost my card” and “My card was stolen” score 0.857. “best pizza in town” scores only 0.349.',
+        make: 'It is trained on pairs that belong together, such as a question and its answer, until each pair gets similar numbers.',
+        here: 'nomic-embed-text on a laptop: 137 million parameters, 0.27 GB. gemini-embedding-001 online.',
+        wrong: 'Changing the model changes all the numbers. You must embed every document again and measure a new threshold.',
+      },
+      {
+        name: 'Keep them ready',
+        what: 'The pieces and their numbers are kept together, ready to search.',
+        word: 'vector store',
+        in: '43 chunks with their numbers',
+        out: 'Ready to search',
+        why: 'You embed the documents once, then search them for every question.',
+        examples: 'pgvector (an add-on for PostgreSQL), Qdrant, Milvus and Chroma.',
+        make: 'Start in memory. Move to a database when you have many documents or more than one server.',
+        here: 'SimpleVectorStore, in memory. PostgreSQL with pgvector is planned.',
+        wrong: 'In memory, it is empty after a restart, so the app embeds the documents again.',
+      },
+    ],
+  },
+  {
+    title: 'How is an LLM made?',
+    steps: [
+      {
+        name: 'Collect text',
+        what: 'A company collects a huge amount of text.',
+        word: 'training data',
+        in: 'Public web pages, books, code and more',
+        out: 'Clean text, often trillions of tokens',
+        why: 'The model learns language, facts and habits from these examples. Nobody types in grammar rules.',
+        examples: 'Common Crawl (web pages), Wikipedia, and open source code.',
+        make: 'Collect text, remove copies, spam and private data, and keep a good mix of languages.',
+        here: 'We did not do this. The makers of Qwen and Gemini did.',
+        wrong: 'Mistakes and unfair ideas in the text can end up in the model. It also knows nothing newer than its data.',
+      },
+      {
+        name: 'Cut it into pieces',
+        what: 'The text is cut into tiny pieces, and each piece gets a number.',
+        word: 'tokens',
+        in: 'Komorebi, 200 AED',
+        out: 'Kom · ore · bi, and 2 · 0 · 0 · A · ED',
+        why: 'A model can only calculate with numbers. Pieces also let it handle words it has never seen.',
+        examples: 'Short common words are often one token. Rare names are cut into several.',
+        make: 'A program finds the pieces that appear most often in the text and gives each one a number.',
+        here: 'Qwen really cuts “Komorebi” into these 3 pieces. Cloud models charge by the token.',
+        wrong: 'Numbers are cut into digits, so one wrong token turns 10,000 into 10,001.',
+      },
+      {
+        name: 'Play a guessing game',
+        what: 'The AI guesses the next piece, sees the right one, and improves. Again and again.',
+        word: 'pretraining',
+        in: 'The cat sat on the …',
+        out: '“mat” becomes a little more likely next time',
+        why: 'To guess well, it has to pick up grammar, facts and some reasoning.',
+        examples: 'The numbers it changes are called parameters or weights. The network design is called a transformer.',
+        make: 'Python and PyTorch, thousands of GPUs, and weeks or months. This is the very expensive part.',
+        here: 'We did not do this. qwen3:4b came with about 4 billion trained parameters in 36 layers.',
+        wrong: 'The result can continue text, but it is not yet a helpful assistant.',
+      },
+      {
+        name: 'Teach it to help',
+        what: 'People show it good answers, so it learns to be useful.',
+        word: 'instruction training',
+        in: '“Explain a loan in one sentence.”',
+        out: 'A short, helpful answer in place of more questions',
+        why: 'After pretraining it only continues text. Now it learns to answer, follow rules and refuse harmful requests.',
+        examples: 'SFT learns from good answers. RLHF and DPO learn from which answer people prefer.',
+        make: 'Prepare many good examples and comparisons, train on them, then test for quality and safety.',
+        here: 'We did not do this either. It is why the model follows our system prompt.',
+        wrong: 'It may learn to please, and sound sure when it is not.',
+      },
+      {
+        name: 'Save it as a file',
+        what: 'Everything it learned becomes one big file that you can run.',
+        word: 'model, or weights',
+        in: 'About 4 billion trained numbers',
+        out: 'A 2.5 GB file on your disk',
+        why: 'Training happens once. After that, everybody can use the same file.',
+        examples: 'Open models such as Qwen, Llama and Mistral can be downloaded. GPT, Claude and Gemini are used online.',
+        make: 'Download it with one command: ollama pull qwen3:4b. The numbers are rounded to save space, called quantization.',
+        here: 'Ollama keeps it on your disk. It does not learn from your chats.',
+        wrong: 'It stays as it was on the day training ended.',
+      },
+    ],
+  },
+]

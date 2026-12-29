@@ -1,0 +1,44 @@
+/* Each theme is a pair of traditional Japanese colours. All other shades are mixed from the pair. */
+:root,
+[data-theme='leaves'] {
+  --deep: #211e55; /* konkikyo, deep bellflower */
+  --bright: #aacf53; /* moegi, spring leaves */
+}
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(color-mix(in oklab, var(--bright) 10%, white), color-mix(in oklab, var(--deep) 60%, black));
+  --surface: light-dark(#fff, var(--deep));
+  --ink: light-dark(var(--deep), color-mix(in oklab, var(--bright) 12%, white));
+  --muted: light-dark(color-mix(in oklab, var(--deep) 84%, white), color-mix(in oklab, var(--deep) 28%, white));
+  --line: light-dark(color-mix(in oklab, var(--deep) 20%, white), color-mix(in oklab, var(--deep) 78%, white));
+  --edge: light-dark(var(--deep), color-mix(in oklab, var(--deep) 60%, white));
+  --action: light-dark(var(--deep), var(--bright));
+  --tint: light-dark(color-mix(in oklab, var(--bright) 32%, white), color-mix(in oklab, var(--deep) 92%, white));
+  --alert: light-dark(#a12d22, #f8b8b0);
+}
+
+[data-theme='blossom'] {
+  --deep: #8e354a; /* suoh, sappanwood red */
+  --bright: #fedfe1; /* sakura, cherry blossom */
+}
+
+[data-theme='sea'] {
+  --deep: #0f2540; /* kon, navy */
+  --bright: #81c7d4; /* mizu, water */
+}
+
+[data-theme='gold'] {
+  --deep: #43341b; /* kenpohzome, dark brown */
+  --bright: #f8b500; /* yamabuki, golden yellow */
+}
+
+[data-theme='wisteria'] {
+  --deep: #4a225d; /* kokimurasaki, deep purple */
+  --bright: #c9b1e4; /* a lighter step of usu, pale violet */
+}
+
+[data-theme='sunset'] {
+  --deep: #3f2b36; /* kurobeni, blackened red */
+  --bright: #fb966e; /* araishu, washed vermilion */
+}
