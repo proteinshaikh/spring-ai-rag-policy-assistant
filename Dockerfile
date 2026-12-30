@@ -4,7 +4,6 @@ WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
-ENV VITE_ONLINE_DEMO=true
 RUN npm run build
 
 # 2. Build the Spring Boot jar, with the React page inside it.

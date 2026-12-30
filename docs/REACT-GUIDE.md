@@ -53,12 +53,11 @@ screen. Going through this circle once is called a **render**.
 | Controller that directs the work | [`App.tsx`](../frontend/src/App.tsx) | Holds the chat and decides what is shown |
 | Feign client or `RestClient` | [`api.ts`](../frontend/src/api.ts) | The only file that calls the server with `fetch` |
 | DTOs and records | [`types.ts`](../frontend/src/types.ts) | The shape of the JSON |
-| Small service class | [`voice.ts`](../frontend/src/voice.ts), [`theme.ts`](../frontend/src/theme.ts) | Microphone, colours |
 | Util class | [`format.ts`](../frontend/src/format.ts) | Formats money and dates |
 | Thymeleaf fragments | [`components/`](../frontend/src/components) | Small pieces of the screen |
 
 There is **no repository**. The browser has no database here. The chat lives in memory, so a
-refresh clears it. The saved colour theme is the only thing that survives.
+refresh clears it. Nothing is saved in the browser.
 
 `.ts` is TypeScript. `.tsx` is TypeScript that also contains HTML-like tags. Those tags are called
 **JSX**.
@@ -70,9 +69,9 @@ Java classes call each other. Components **contain** each other:
 ```mermaid
 flowchart TD
   main[main.tsx] --> App
-  App -->|no questions yet| Start[Comparison, ThemePicker, Topics]
+  App -->|no questions yet| Topics[Topics<br>suggested questions]
   App -->|chat started| EV[ExchangeView<br>one for each question]
-  App -->|always| Composer[Composer<br>text box and microphone]
+  App -->|always| Composer[Composer<br>text box]
   EV --> RC[ReplyCard<br>chooses a panel]
   RC --> Loan[LoanCard]
   RC --> St[StatementCard, StatementForm]
@@ -81,11 +80,6 @@ flowchart TD
   Loan --> RB
   St --> Rows
 ```
-
-### Not everything is React
-
-The learning page (`learn.html` and `src/learn/`) uses plain TypeScript, without React. Skip it
-while you learn React.
 
 ---
 
@@ -197,23 +191,22 @@ a new `payment` → the screen changes.
 
 ### Idea 4: hooks connect a function to React
 
-Every function that starts with `use` is a hook. This project uses six:
+Every function that starts with `use` is a hook. This project uses five:
 
 | Hook | In one sentence | Where |
 |---|---|---|
-| `useState` | Remember a value, and render again when it changes | `LoanCard`, `ThemePicker`, `Comparison` |
-| `useRef` | Hold a real page element or a value, **without** a new render | `App`, `Comparison`, `voice.ts` |
+| `useState` | Remember a value, and render again when it changes | `LoanCard` |
+| `useRef` | Hold a real page element, such as the text box, **without** a new render | `App` |
 | `useEffect` | Do something outside React after the screen is updated | Scroll down in `App` |
 | `useActionState` | Run an async function, keep its result, and tell me if it is still running | `App`, `RequestButton` |
 | `useOptimistic` | Show a temporary value until the real one arrives | `App` |
-| `useEffectEvent` | A function for an effect that always sees the newest values | `App` |
 
 **The rule:** call hooks at the top of a component, never inside an `if` or a loop. React
 recognises them by their order. The lint check reports a mistake as an error.
 
-You can also write your own. `useVoice` in [`voice.ts`](../frontend/src/voice.ts) hides all the
-microphone code and returns only `{ listening, heard, problem, toggle }`. It is like a small service
-class. One difference from a Spring bean: each component that calls it gets its **own** state.
+You can also write your own hook: a function whose name starts with `use` and that calls other hooks.
+It is like a small service class, but each component that calls it gets its **own** state. This
+project does not need one.
 
 ### Idea 5: types describe the JSON
 
@@ -269,11 +262,10 @@ Each state has its own fields. `message` exists only when it `failed`, and `answ
 ### 5.2 The action: old chat in, new chat out
 
 ```tsx
-async function askAction(chat: Exchange[], { spoken, ...message }: Ask): Promise<Exchange[]>
+async function askAction(chat: Exchange[], message: Ask): Promise<Exchange[]>
 ```
 
 `Promise` is like `CompletableFuture`, and `await` waits for it without blocking the browser.
-`{ spoken, ...message }` means: take `spoken` out, and put all other fields into `message`.
 
 It returns a **new** list. It never changes the old one:
 
@@ -326,7 +318,7 @@ const isStart = shownChat.length === 0
 One line decides between the start page and the chat. There is no router and no second page. When the
 first question arrives, `isStart` becomes `false` and React swaps the content.
 
-### 5.5 The two effects
+### 5.5 The effect
 
 ```tsx
 useEffect(() => {
@@ -336,8 +328,6 @@ useEffect(() => {
 
 The list at the end, `[shownChat]`, means "run this again when `shownChat` changes". An empty list
 `[]` means "only once, at the start". `?.` means "only if it is not null".
-
-The second effect reads links such as `/?ask=balance`. The presentation uses them.
 
 ---
 
@@ -409,7 +399,7 @@ onClick={() => ask('Hi')}    // right: like () -> ask("Hi")
 `LoanCard`.
 
 **5. Using `useEffect` for everything.** A click belongs in an event handler. Use an effect only for
-things outside React, such as scrolling or the microphone.
+things outside React, such as scrolling or a timer.
 
 **6. Being surprised that things run twice.** In development, `StrictMode` renders components twice
 and starts effects twice, to show hidden bugs. It does not happen online.
@@ -498,9 +488,8 @@ you send it that means "clear"?
 In `App.tsx`, let the action accept `null`:
 
 ```tsx
-async function askAction(chat: Exchange[], ask: Ask | null): Promise<Exchange[]> {
-  if (!ask) return [] // the Clear button
-  const { spoken, ...message } = ask
+async function askAction(chat: Exchange[], message: Ask | null): Promise<Exchange[]> {
+  if (!message) return [] // the Clear button
   // the rest stays the same
 ```
 
@@ -508,7 +497,6 @@ Add this function next to `ask`:
 
 ```tsx
 function clear() {
-  stopSpeaking()
   startTransition(() => runAsk(null))
 }
 ```
@@ -580,7 +568,7 @@ After this task you can add any feature to this project.
 **The order for this project**
 
 `main.tsx` → `types.ts` → `api.ts` → `Rows.tsx` → `LoanCard.tsx` → `RequestButton.tsx` →
-`ReplyCard.tsx` → `ExchangeView.tsx` → `Composer.tsx` → `App.tsx` → `voice.ts`
+`ReplyCard.tsx` → `ExchangeView.tsx` → `Composer.tsx` → `App.tsx`
 
 It goes from easy to hard, so do not start with `App.tsx`.
 
@@ -609,7 +597,7 @@ distant components need the same data.
 <details>
 <summary>Why is there no router?</summary>
 
-The app has one screen with two looks. The learning page is a separate HTML file with a normal link.
+The app has one screen with two looks.
 </details>
 
 <details>

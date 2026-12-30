@@ -1,14 +1,10 @@
 # Komorebi Bank: an AI banking assistant
 
-Type or say what you need, typos included, and get your balance, a statement or a policy answer. Built with **Spring AI, RAG, React** and a local AI model.
+Type what you need, typos included, and get your balance, a statement or a policy answer. Built with **Spring AI, RAG, React** and a local AI model.
 
-![Homepage with a search box and microphone](docs/images/home.png)
+![Homepage with a search box](docs/images/home.png)
 
 **[Open the live demo](https://spring-ai-rag-policy-assistant.onrender.com/)**. It runs on a free server that sleeps when idle, so the first visit can take a minute or more. Questions are sent to Google Gemini, so please don't type personal details.
-
-**Is it safe?** Press **Is it safe? Compare with ChatGPT** on the home page. A popup shows what happens at each stage in both, in plain words and in technical words.
-
-**New to AI?** Press **Learn how this project works** on the home page, or [open the guide](https://spring-ai-rag-policy-assistant.onrender.com/learn.html). A two-minute animation in 13 steps follows a question from the policy files to the checked answer, with the technical details of each step. **Present the slides** opens 11 slides that you can show in a meeting: use → for the next point, ↓ for the next slide, `I` for a list of all slides, `F` for full screen and `N` for speaker notes. The slides are plain HTML in `frontend/learn.html`. Below the animation, one short guide gives the details step by step, with charts made from real measurements.
 
 A full-stack app (Spring Boot API and React chat page) for a bank chat assistant. It answers policy questions from a set of documents, using retrieval-augmented generation (RAG), and handles everyday requests such as balance, statements, spending, salary, cards and loans for one invented customer. By default it runs fully on a local machine, with no API key. It can also run as an online demo that uses Google Gemini.
 
@@ -46,14 +42,6 @@ The Apply, Block and Call back buttons return a made-up reference. Nothing is se
 
 On Gemini's free tier, [Google uses the content to improve its products](https://aistudio.google.com/docs/pricing). Do not type personal or confidential details into the online demo.
 
-### Languages
-
-Type in Arabic, Hindi, Urdu, Spanish, Japanese and many other languages, or in Roman Urdu such as `mera balance kitna hai`. The online demo replies in the same language. The local version understands them, but replies in English. The labels inside the panels are always in English. For voice, choose your language at the bottom of the page.
-
-### Voice
-
-In Chrome and Safari, press the microphone and ask out loud. The answer is read aloud too. The browser turns speech into text, and it may send your voice to its own speech service (Google for Chrome, Apple for Safari). This is also true in local mode, so type instead if nothing may leave your computer.
-
 ## Why RAG?
 
 A general language model answers from what it learned in training. Asked to explain a bank transfer limit, the model used here described a limit per single transaction. Komorebi Bank's policy sets a daily limit instead. This app finds the relevant policy text first and gives it to the model with the question.
@@ -79,7 +67,7 @@ The RAG steps:
 
 ## AI prompts
 
-The app sends up to five system prompts. For each one, Spring AI makes the model reply in a fixed JSON shape, so a reply cannot be free text.
+The app sends up to three system prompts. For each one, Spring AI makes the model reply in a fixed JSON shape, so a reply cannot be free text.
 
 **1. Answer a policy question** (`RagConfig.java`). Spring AI adds the retrieved rules to the question.
 
@@ -129,33 +117,8 @@ Earlier: i want a credit card | New: which documents | Result: which documents d
 Earlier: show my balance | New: who won the football | Result: who won the football
 ```
 
-**4. Recognise a language and translate the message to English** (`Translator.java`)
-
-```text
-You get a message that a customer typed to a bank's chat.
-Name its language in English, give the two-letter language code, and translate the message to English.
-If it is another language written in English letters, name it like "Roman Urdu".
-Keep every number and date. Never answer the message.
-
-Examples:
-كم رصيدي -> language: Arabic, code: ar, english: what is my balance
-mera balance kitna hai -> language: Roman Urdu, code: ur, english: what is my balance
-necesito un extracto de marzo de 2024 -> language: Spanish, code: es, english: i need a statement for march 2024
-my fridge exploded -> language: English, code: en, english: my fridge exploded
-```
-
-**5. Translate the reply** (`Translator.java`, online demo only). Numbers are hidden from the model: it sees `You have [N1] AED`, and code puts the real amount back. If a mark is missing, the customer gets the English reply.
-
-```text
-You translate the replies of a bank's chat from English into <language>.
-Use simple, polite, everyday words.
-Each line is one text. Return one translation for each line, in the same order.
-Copy marks such as [N1] and the word AED exactly. Never add or explain anything.
-```
-
 ### What I learned about small models
 
-- `qwen3:4b` understands many languages well, but its translated replies were wrong, such as "credit card" instead of "debit card". So the local version replies in English.
 - `qwen3:4b` changed 10,000 AED to 10,001. Now code checks every number against the policy.
 - Without a fixed JSON shape, it wrote its reasoning into the answer.
 - It copied the word "loan" from a prompt example into an unrelated question. Now code rejects topics the customer never mentioned.
@@ -171,7 +134,6 @@ Copy marks such as [N1] and the word AED exactly. Never add or explain anything.
 | AI, online | Google Gemini: `gemini-3.5-flash-lite` and `gemini-embedding-001` |
 | Search | Spring AI `SimpleVectorStore`, in memory |
 | Statements | OpenPDF for PDF, plain Java for CSV |
-| Voice | Web Speech API in the browser |
 | Tests | JUnit, AssertJ, Mockito, MockMvc |
 | Hosting | Docker, Render |
 
@@ -245,57 +207,14 @@ The online demo allows 5 AI questions a minute per visitor and 200 a day in tota
 
 ## Design
 
-Komorebi (木漏れ日) is Japanese for sunlight shining through leaves. The theme uses two traditional Japanese colours, and the other shades are lighter or darker steps of them.
+Komorebi (木漏れ日) is Japanese for sunlight shining through leaves. The design is minimal and uses two traditional Japanese colours. All other shades are mixed from them, in light and dark mode.
 
 | Colour | Hex | Used for |
 |---|---|---|
-| Konkikyo 紺桔梗, deep indigo | `#211E55` | Text, outlines, top bar |
-| Moegi 萌黄, spring green | `#AACF53` | Hero, buttons, customer messages |
+| Kon 紺, navy | `#0F2540` | Text |
+| Mizu 水, light blue | `#81C7D4` | Main buttons, charts, a light tint behind customer messages |
 
-You can switch between 6 pairs on the home page. The browser remembers your choice, and each pair works in light and dark mode.
-
-| Theme | Dark colour | Light colour |
-|---|---|---|
-| Spring leaves (default) | Konkikyo `#211E55` | Moegi `#AACF53` |
-| Cherry blossom | Suoh `#8E354A` | Sakura `#FEDFE1` |
-| Clear water | Kon `#0F2540` | Mizu `#81C7D4` |
-| Golden flower | Kenpohzome `#43341B` | Yamabuki `#F8B500` |
-| Wisteria | Kokimurasaki `#4A225D` | Pale violet `#C9B1E4` |
-| Sunset | Kurobeni `#3F2B36` | Araishu `#FB966E` |
-
-To add a pair, add two colours to `colours.css` and one line to `theme.ts`.
-
-The font is [Nunito](https://fonts.google.com/specimen/Nunito), bundled with the app.
-
-<details>
-<summary>Prompt to reuse this theme on another site</summary>
-
-```text
-Restyle my site with this theme. Keep all content, links and pages.
-
-COLOURS
-- Indigo #211E55: text, outlines, top bar
-- Green #AACF53: hero background, buttons, highlights
-- Light mode: page #F6F8EC, cards #FFFFFF, muted text #5F5C85, lines #D5D4E6
-- Dark mode: page #131130, cards #211E55, text #F3F6E6, muted text #B9B6DC,
-  lines #45418A, outlines #6F6AB8, links #AACF53
-- Text on green is always indigo. Never put green text on a light background.
-- Define the colours once as CSS variables. Follow the light or dark setting.
-
-FONT: Nunito, bundled with the site
-- Hero heading: weight 900, clamp(2.6rem, 8vw, 5rem), letter spacing -0.04em
-- Section headings: weight 900. Body: 1rem, line height 1.55
-
-STYLE: bold, friendly, Gen Z, easy to read
-- Green hero with one huge, short indigo heading
-- Cards: 2px indigo outline, 1.5rem rounded corners, no soft shadows
-- Buttons: green pills with indigo text and a 2px indigo outline
-- No gradients and no extra colours
-
-CHECK: 390px and 1100px wide, both modes, visible keyboard focus, reduced motion
-```
-
-</details>
+To change the colours, edit `--deep` and `--bright` at the top of `frontend/src/index.css`. The font is [Nunito](https://fonts.google.com/specimen/Nunito), bundled with the app.
 
 ## How it was built
 
@@ -304,9 +223,8 @@ I built this with [Claude Code](https://claude.com/claude-code) as a learning pr
 1. Make the chat interactive: show the balance, and understand messy requests such as "statements from 3 Feb to 9 June 2021", "I want a credit card" or "who is my relationship manager".
 2. Answer when the credit card must be paid to avoid interest, and understand spelling mistakes.
 3. Keep the chat in context, so "is she male or female" works after asking about the manager.
-4. Let me ask by voice how much I spent today and in how many shops.
-5. When I speak once, send the question only once.
-6. Use two Japanese colours, a Gen Z look and a new bank name.
+4. Tell me how much I spent today and in how many shops.
+5. Use two Japanese colours, a minimal look and a new bank name.
 
 ## Known limits
 

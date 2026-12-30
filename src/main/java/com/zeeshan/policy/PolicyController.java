@@ -21,7 +21,7 @@ class PolicyController {
     private static final Logger log = LoggerFactory.getLogger(PolicyController.class);
 
     /** The browser remembers the chat and sends the last questions along. The server keeps nothing. */
-    record Question(String text, List<String> previous, Language language) {}
+    record Question(String text, List<String> previous) {}
     record PolicyAnswer(String answer) {}
     record Problem(String message) {}
 
@@ -32,12 +32,11 @@ class PolicyController {
     private final BankingDesk desk;
     private final IntentClassifier classifier;
     private final FollowUpRewriter rewriter;
-    private final Translator translator;
     private final int maxQuestionLength;
 
     PolicyController(ChatClient chatClient, VectorStore vectorStore, PolicyLoader policyLoader,
             RateLimiter rateLimiter, BankingDesk desk, IntentClassifier classifier,
-            FollowUpRewriter rewriter, Translator translator,
+            FollowUpRewriter rewriter,
             @Value("${app.similarity-threshold}") double similarityThreshold,
             @Value("${app.max-question-length}") int maxQuestionLength) {
         this.chatClient = chatClient;
@@ -46,7 +45,6 @@ class PolicyController {
         this.desk = desk;
         this.classifier = classifier;
         this.rewriter = rewriter;
-        this.translator = translator;
         this.maxQuestionLength = maxQuestionLength;
         this.advisor = QuestionAnswerAdvisor.builder(vectorStore)
                 .searchRequest(SearchRequest.builder()
@@ -65,15 +63,9 @@ class PolicyController {
                     "Please keep your question under " + maxQuestionLength + " characters.");
         }
         var previous = FollowUp.recent(question.previous(), maxQuestionLength);
-        // Set when the customer presses a button under a translated reply. The text is English then.
-        var chosen = question.language() != null && question.language().isValid()
-                && !question.language().isEnglish() ? question.language() : null;
-        boolean foreign = chosen != null || Language.looksForeign(text);
-        if (!foreign) {
-            // The rules need no AI model, so these answers do not count towards the limits.
-            var quick = quickAnswer(text, previous);
-            if (quick.isPresent()) return ResponseEntity.ok(quick.get());
-        }
+        // The rules need no AI model, so these answers do not count towards the limits.
+        var quick = quickAnswer(text, previous);
+        if (quick.isPresent()) return ResponseEntity.ok(quick.get());
         switch (rateLimiter.tryAcquire(visitor(request))) {
             case VISITOR_LIMIT -> {
                 return problem(HttpStatus.TOO_MANY_REQUESTS,
@@ -86,7 +78,7 @@ class PolicyController {
             case ALLOWED -> { }
         }
         try {
-            return ResponseEntity.ok(foreign ? askInLanguage(text, chosen, previous) : askModel(text, previous));
+            return ResponseEntity.ok(askModel(text, previous));
         } catch (RuntimeException e) {
             // Provider down, quota used up, bad key: details go to the log, not to the visitor.
             log.error("The AI provider did not answer", e);
@@ -103,20 +95,6 @@ class PolicyController {
             known = Optional.of(Intent.MANAGER);
         }
         return known.filter(intent -> intent != Intent.POLICY).map(intent -> desk.answer(intent, text));
-    }
-
-    /** Translates to English, answers as usual, and translates the reply back. */
-    private Answer askInLanguage(String text, Language chosen, List<String> previous) {
-        var language = chosen;
-        var english = text;
-        if (language == null) {
-            var incoming = translator.toEnglish(text);
-            language = incoming.language();
-            english = language.isEnglish() ? text : incoming.english();
-        }
-        var question = english;
-        var answer = quickAnswer(question, previous).orElseGet(() -> askModel(question, previous));
-        return language.isEnglish() ? answer : translator.translate(answer, language, question);
     }
 
     private Answer askModel(String typed, List<String> previous) {

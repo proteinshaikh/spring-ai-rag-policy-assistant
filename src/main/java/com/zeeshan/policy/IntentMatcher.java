@@ -53,7 +53,8 @@ final class IntentMatcher {
         if (has("salary", "payslip", "wages", "payday")) return SALARY;
         if (has("loan", "loans", "borrow", "emi", "instalment", "installment")) return LOAN;
         if (creditCard || card && wants && !has("debit")) return CREDIT_CARD;
-        if (has("spend", "spent", "spending", "expense")) return SPENDING;
+        // "Where did my money go?" asks about spending, not about the balance.
+        if (has("spend", "spent", "spending", "expense") || has("money") && has("go", "went", "gone")) return SPENDING;
         if (has("transaction", "purchase", "activity")) return TRANSACTIONS;
         if (has("iban", "swift") || has("account") && has("number", "details")) return ACCOUNT_DETAILS;
         if (has("transfer", "send", "remit") && !has("how", "when", "why", "what")) return TRANSFER;

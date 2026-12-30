@@ -27,6 +27,9 @@ class IntentMatcherTests {
             show my last 5 transactions                         | TRANSACTIONS
             where did i spend this month                        | SPENDING
             How much did I spend last month?                    | SPENDING
+            Where did my money go this month?                   | SPENDING
+            where did my money go last month                    | SPENDING
+            how much money have i got                           | BALANCE
             show my credit card bill                            | CARD_DETAILS
             credit card due date                                | CARD_DETAILS
             tillw hen can i pay to avoid interest               | CARD_DETAILS

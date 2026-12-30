@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/nunito'
-import './colours.css'
 import './index.css'
 import App from './App.tsx'
 

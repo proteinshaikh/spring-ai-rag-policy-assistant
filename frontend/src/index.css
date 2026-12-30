@@ -1,6 +1,18 @@
+/* Two traditional Japanese colours. All other shades are mixed from them. */
 :root {
-  --gutter: max(1.25rem, calc((100% - 60rem) / 2));
-  --gutter-chat: max(1.25rem, calc((100% - 46rem) / 2));
+  --deep: #0f2540; /* kon, navy */
+  --bright: #81c7d4; /* mizu, water */
+
+  color-scheme: light dark;
+  --page: light-dark(#fff, color-mix(in oklab, var(--deep) 45%, black));
+  --ink: light-dark(var(--deep), color-mix(in oklab, var(--bright) 12%, white));
+  --muted: light-dark(color-mix(in oklab, var(--deep) 72%, white), color-mix(in oklab, var(--deep) 28%, white));
+  --line: light-dark(color-mix(in oklab, var(--deep) 16%, white), color-mix(in oklab, var(--deep) 88%, white));
+  --action: light-dark(var(--deep), var(--bright));
+  --tint: light-dark(color-mix(in oklab, var(--bright) 22%, white), var(--deep));
+  --alert: light-dark(#a12d22, #f8b8b0);
+
+  --gutter: max(1.25rem, calc((100% - 42rem) / 2));
   font: 1rem/1.55 'Nunito Variable', system-ui, sans-serif;
   color: var(--ink);
   background: var(--page);
@@ -29,7 +41,7 @@ button {
 .app {
   height: 100dvh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
 }
 
 .top {
@@ -37,387 +49,49 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem var(--gutter);
-  color: #fff;
-  background: var(--deep);
+  padding: 1rem 1.5rem;
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    font-size: 1.35rem;
-    font-weight: 900;
-    letter-spacing: -0.02em;
+    gap: 0.5rem;
+    font-weight: 800;
     color: inherit;
     text-decoration: none;
-
-    &:focus-visible {
-      outline-color: #fff;
-    }
   }
 
-  .section {
-    padding: 0.25rem 0.9rem;
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: var(--deep);
-    background: var(--bright);
-    border-radius: 2rem;
+  .user {
+    color: var(--muted);
   }
 }
 
 .logo {
   display: block;
-  width: 2rem;
-  height: 2rem;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
-/* Start page: hero, search box over its lower edge, then topics. */
+/* Start page: a greeting, the search box and a few suggestions. */
 .start {
-  /* Keeps the hidden labels inside, so they cannot stretch the page. */
+  /* Keeps the hidden label inside, so it cannot stretch the page. */
   position: relative;
   overflow-y: auto;
-
-  .composer {
-    width: min(46rem, 100% - 2.5rem);
-    margin: -2.1rem auto 0;
-    padding: 0.5rem;
-    border: 2px solid var(--edge);
-    border-radius: 2.5rem;
-    box-shadow: 0 5px 0 var(--edge);
-  }
-}
-
-.hero {
-  padding: clamp(2.5rem, 9vh, 5rem) 1.25rem clamp(4.5rem, 11vh, 6rem);
-  text-align: center;
-  color: var(--deep);
-  background: var(--bright);
+  padding: clamp(2rem, 22vh, 14rem) var(--gutter) 2rem;
 
   h1 {
-    font-size: clamp(2.6rem, 8vw, 5rem);
-    font-weight: 900;
-    line-height: 1.02;
-    letter-spacing: -0.04em;
-    text-wrap: balance;
-  }
-
-  p {
-    margin-top: 0.75rem;
-    font-size: 1.15rem;
-    font-weight: 600;
-    text-wrap: balance;
-  }
-}
-
-.hero-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-  margin-top: 1.25rem;
-}
-
-.hero-button {
-  padding: 0.6rem 1.25rem;
-  font-weight: 800;
-  text-decoration: none;
-  color: #fff;
-  background: var(--deep);
-  border: 0;
-  border-radius: 2rem;
-
-  &:hover {
-    background: color-mix(in oklab, var(--deep), white 15%);
-  }
-
-  &:focus-visible {
-    outline-color: var(--deep);
-  }
-}
-
-.themes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 1.75rem 1.25rem 0;
-  border: 0;
-
-  legend {
-    float: left;
-    margin-right: 0.5rem;
+    margin-bottom: 1.75rem;
+    font-size: clamp(1.9rem, 6vw, 2.6rem);
     font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-wrap: balance;
   }
 
-  label {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    cursor: pointer;
-  }
-
-  /* The radio button itself is drawn as a circle in two colours. */
-  input {
-    appearance: none;
-    width: 2rem;
-    height: 2rem;
-    background: linear-gradient(135deg, var(--bright) 50%, var(--deep) 50%);
-    border: 2px solid var(--page);
-    border-radius: 50%;
-    box-shadow: 0 0 0 2px var(--line);
-    cursor: pointer;
-  }
-
-  input:checked {
-    width: 2.3rem;
-    height: 2.3rem;
-    box-shadow: 0 0 0 3px var(--ink);
-  }
-
-  .theme-name {
-    min-width: 8.5rem;
-    margin-left: 0.4rem;
-    color: var(--muted);
-  }
-
-  @media (max-width: 40rem) {
-    legend,
-    .theme-name {
-      width: 100%;
-      margin: 0;
-      text-align: center;
-    }
-  }
-}
-
-/* The popup that compares ChatGPT with our assistant, one stage at a time. */
-.compare {
-  width: min(62rem, 100% - 1.5rem);
-  max-width: none;
-  max-height: calc(100dvh - 1.5rem);
-  margin: auto;
-  padding: 0;
-  text-align: left;
-  color: var(--ink);
-  background: var(--surface);
-  border: 2px solid var(--edge);
-  border-radius: 1.75rem;
-
-  &::backdrop {
-    background: rgb(0 0 0 / 60%);
-  }
-
-  .popup {
-    padding: clamp(1.1rem, 3vw, 2rem);
-  }
-
-  header,
-  footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-  }
-
-  header {
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  footer {
-    justify-content: flex-end;
+  .suggestions {
+    justify-content: center;
     margin-top: 1.25rem;
   }
-
-  .button {
-    min-width: 6rem;
-    font-weight: 800;
-    text-align: center;
-  }
-
-  .close {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    color: var(--ink);
-    background: none;
-    border: 0;
-  }
-
-  svg {
-    width: 1.3rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.5;
-    stroke-linecap: round;
-  }
-
-  .progress {
-    display: flex;
-    gap: 0.35rem;
-    margin-block: 0.5rem 1.25rem;
-
-    i {
-      flex: 1;
-      height: 0.4rem;
-      background: var(--line);
-      border-radius: 1rem;
-    }
-
-    .done {
-      background: var(--action);
-    }
-  }
-
-  h2 {
-    margin-bottom: 1rem;
-    font-size: clamp(1.6rem, 4vw, 2.2rem);
-    font-weight: 900;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-  }
-
-  .sides {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: 0.9rem;
-  }
-
-  .them,
-  .us {
-    display: flex;
-    flex-direction: column;
-    padding: 1.1rem 1.25rem;
-    border: 2px solid var(--line);
-    border-radius: 1.25rem;
-  }
-
-  .us {
-    color: var(--deep);
-    background: var(--bright);
-    border-color: var(--bright);
-  }
-
-  h3 {
-    margin-bottom: 0.35rem;
-    font-size: 1rem;
-    font-weight: 800;
-  }
-
-  .plain {
-    margin-bottom: 0.9rem;
-    font-size: 1.2rem;
-    font-weight: 700;
-    line-height: 1.4;
-  }
-
-  .technical {
-    margin-top: auto;
-    padding-top: 0.75rem;
-    font-size: 0.95rem;
-    border-top: 1px solid color-mix(in oklab, currentColor 30%, transparent);
-  }
-
-  .technical b,
-  .safe b {
-    display: block;
-    font-weight: 900;
-  }
-
-  .safe {
-    margin-top: 0.9rem;
-    padding: 0.9rem 1.25rem;
-    font-size: 1.1rem;
-    color: #fff;
-    background: var(--deep);
-    border: 2px solid var(--edge);
-    border-radius: 1.25rem;
-  }
-
-  ul {
-    display: grid;
-    gap: 0.6rem;
-    margin-bottom: 1.25rem;
-    padding: 0;
-    font-size: clamp(1.4rem, 4vw, 2rem);
-    font-weight: 900;
-    list-style: none;
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-  }
-}
-
-.topics {
-  padding: 2rem var(--gutter);
-
-  h2 {
-    margin-bottom: 1rem;
-    font-size: 1.7rem;
-    font-weight: 900;
-    letter-spacing: -0.02em;
-  }
-
-  h3 {
-    padding: 1.1rem 1.25rem 0.6rem;
-    font-size: 1.05rem;
-    font-weight: 800;
-  }
-
-  ul {
-    padding: 0;
-    list-style: none;
-  }
-
-  button {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    width: 100%;
-    padding: 0.85rem 1.25rem;
-    text-align: left;
-    color: var(--action);
-    background: none;
-    border: 0;
-    border-top: 1px solid var(--line);
-  }
-
-  button:hover {
-    background: var(--tint);
-  }
-
-  button:focus-visible {
-    outline-offset: -2px;
-  }
-
-  button svg {
-    flex: none;
-    width: 1rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.75;
-  }
-}
-
-.topic-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: 1.25rem;
-}
-
-.topic {
-  overflow: hidden;
-  background: var(--surface);
-  border: 2px solid var(--edge);
-  border-radius: 1.5rem;
 }
 
 /* Conversation: messages scroll, the search box stays at the bottom. */
@@ -426,62 +100,35 @@ button {
   grid-template-rows: minmax(0, 1fr) auto;
 
   .composer {
-    padding: 0.9rem var(--gutter-chat);
-    border-top: 1px solid var(--line);
+    margin: 0.5rem var(--gutter) 1.25rem;
   }
 }
 
 .chat {
   overflow-y: auto;
-  padding: 2rem var(--gutter-chat);
+  padding: 1.5rem var(--gutter);
 }
 
 .exchange {
   display: grid;
-  gap: 1.25rem;
+  gap: 1rem;
   margin-bottom: 2.25rem;
 }
 
 .question {
   justify-self: end;
   max-width: 80%;
-  padding: 0.65rem 1rem;
-  font-weight: 700;
-  color: var(--deep);
-  background: var(--bright);
-  border-radius: 1.5rem 1.5rem 0.35rem 1.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--tint);
+  border-radius: 1.25rem;
   overflow-wrap: anywhere;
 }
 
 .reply {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.9rem;
-}
-
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  color: #fff;
-  background: var(--deep);
-  border-radius: 50%;
-
-  .logo {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-}
-
-.answer,
-.waiting,
-.failed {
-  padding-top: 0.35rem;
+  min-width: 0;
 }
 
 .answer {
-
   > p {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -524,9 +171,8 @@ button {
   gap: 0.75rem;
   margin-top: 0.9rem;
   padding: 1.1rem 1.25rem;
-  background: var(--surface);
-  border: 2px solid var(--edge);
-  border-radius: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
 
   h3 {
     font-size: 1.05rem;
@@ -570,9 +216,8 @@ ul.card {
   }
 
   .in {
-    padding: 0 0.6rem;
-    color: var(--deep);
-    background: var(--bright);
+    padding: 0 0.5rem;
+    background: var(--tint);
     border-radius: 1rem;
   }
 }
@@ -613,15 +258,28 @@ ul.card {
 
   .bar {
     display: block;
-    height: 0.9rem;
-    background: var(--action);
-    border-radius: 0 0.45rem 0.45rem 0;
+    height: 0.5rem;
+    background: var(--bright);
+    border-radius: 0 0.25rem 0.25rem 0;
   }
 
   .value {
     min-width: 7.5rem;
     text-align: right;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* On a phone the bar gets its own line, or it would be too short to see. */
+  @media (max-width: 40rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.25rem 0.75rem;
+    }
+
+    .track {
+      order: 1;
+      grid-column: 1 / -1;
+    }
   }
 }
 
@@ -644,12 +302,13 @@ ul.card {
   text-decoration: none;
   color: var(--deep);
   background: var(--bright);
-  border: 2px solid var(--edge);
+  border: 1px solid transparent;
   border-radius: 2rem;
 
   &.quiet {
     color: var(--action);
     background: none;
+    border-color: var(--line);
   }
 
   &:disabled {
@@ -673,8 +332,7 @@ ul.card {
     font-size: 0.925rem;
     color: var(--action);
     background: none;
-    font-weight: 700;
-    border: 2px solid var(--edge);
+    border: 1px solid var(--line);
     border-radius: 2rem;
   }
 
@@ -712,8 +370,8 @@ ul.card {
 }
 
 .figure {
-  font-size: 2.2rem;
-  font-weight: 900;
+  font-size: 1.9rem;
+  font-weight: 800;
   letter-spacing: -0.02em;
 
   small {
@@ -738,29 +396,23 @@ ul.card {
 }
 
 .composer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-auto-columns: auto;
+  display: flex;
   gap: 0.5rem;
-  background: var(--surface);
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
 
-  > input,
-  > button {
-    grid-row: 1;
-  }
-
-  .voice-problem {
-    grid-column: 1 / -1;
-    padding: 0 0.4rem;
-    color: var(--alert);
+  &:focus-within {
+    border-color: var(--action);
   }
 
   input {
+    flex: 1;
     min-width: 0;
-    padding: 0.75rem 1.1rem;
-    background: transparent;
-    border: 1px solid var(--line);
-    border-radius: 2rem;
+    padding: 0.55rem 1rem;
+    background: none;
+    border: 0;
+    outline: 0; /* the whole box shows the focus */
   }
 
   input::placeholder {
@@ -769,78 +421,18 @@ ul.card {
   }
 
   button {
-    min-width: 5.5rem;
-    padding: 0 1.25rem;
-    font-weight: 800;
+    padding: 0 1.4rem;
+    font-weight: 700;
     color: var(--deep);
     background: var(--bright);
-    border: 2px solid var(--edge);
+    border: 0;
     border-radius: 2rem;
-  }
-
-  button:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--bright), white 25%);
   }
 
   button:disabled {
     opacity: 0.55;
     cursor: wait;
   }
-}
-
-.composer .mic {
-  min-width: 3rem;
-  padding: 0;
-  color: var(--action);
-  background: none;
-
-  &:hover:not(:disabled) {
-    background: var(--tint);
-  }
-
-  &[aria-pressed='true'] {
-    color: var(--deep);
-    background: var(--bright);
-    animation: breathe 0.8s ease-in-out infinite alternate;
-  }
-
-  svg {
-    display: block;
-    width: 1.4rem;
-    margin: auto;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.75;
-    stroke-linecap: round;
-  }
-}
-
-.legal {
-  padding: 0.6rem 1.25rem;
-  font-size: 0.8rem;
-  text-align: center;
-  color: var(--muted);
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-}
-
-.voice-language {
-  margin-right: 0.75rem;
-
-  select {
-    padding: 0.1rem 0.4rem;
-    font: inherit;
-    font-weight: 700;
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 1rem;
-  }
-}
-
-.talk + .legal {
-  padding-top: 0;
-  border-top: 0;
 }
 
 .visually-hidden {
@@ -852,8 +444,7 @@ ul.card {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .waiting,
-  .composer .mic[aria-pressed='true'] {
+  .waiting {
     animation: none;
   }
 }

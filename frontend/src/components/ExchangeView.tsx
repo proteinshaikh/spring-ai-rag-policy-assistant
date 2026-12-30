@@ -1,12 +1,11 @@
 import type { Exchange } from '../types'
-import { Logo } from './Logo'
 import { ReplyCard } from './ReplyCard'
 
 type Props = {
   exchange: Exchange
   isLast: boolean
   onRetry: () => void
-  onAsk: (question: string, label?: string) => void
+  onAsk: (question: string) => void
 }
 
 // Customers see a policy name, not a file name.
@@ -23,15 +22,9 @@ const POLICY_NAMES: Record<string, string> = {
 export function ExchangeView({ exchange, isLast, onRetry, onAsk }: Props) {
   return (
     <article className="exchange">
-      <p className="question" dir="auto">
-        {exchange.label ?? exchange.question}
-      </p>
+      <p className="question">{exchange.question}</p>
 
       <div className="reply">
-        <span className="avatar">
-          <Logo />
-        </span>
-
         {exchange.status === 'waiting' && <p className="waiting">One moment</p>}
 
         {exchange.status === 'failed' && (
@@ -45,7 +38,7 @@ export function ExchangeView({ exchange, isLast, onRetry, onAsk }: Props) {
 
         {exchange.status === 'answered' && (
           <div className="answer">
-            <p dir="auto">{exchange.answer}</p>
+            <p>{exchange.answer}</p>
             {exchange.card && <ReplyCard card={exchange.card} onAsk={onAsk} />}
             {exchange.sources.length > 0 && (
               <footer>
@@ -55,14 +48,11 @@ export function ExchangeView({ exchange, isLast, onRetry, onAsk }: Props) {
             )}
             {isLast && exchange.suggestions.length > 0 && (
               <div className="suggestions">
-                {exchange.suggestions.map((suggestion, index) => {
-                  const label = exchange.translation?.suggestionLabels[index]
-                  return (
-                  <button key={suggestion} type="button" dir="auto" onClick={() => onAsk(suggestion, label)}>
-                    {label ?? suggestion}
+                {exchange.suggestions.map((suggestion) => (
+                  <button key={suggestion} type="button" onClick={() => onAsk(suggestion)}>
+                    {suggestion}
                   </button>
-                  )
-                })}
+                ))}
               </div>
             )}
           </div>
