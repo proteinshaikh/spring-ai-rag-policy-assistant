@@ -175,6 +175,8 @@ Copy marks such as [N1] and the word AED exactly. Never add or explain anything.
 | Tests | JUnit, AssertJ, Mockito, MockMvc |
 | Hosting | Docker, Render |
 
+**Know Java but not React?** Read [the React guide](docs/REACT-GUIDE.md). It explains the frontend with Spring Boot comparisons and practice tasks.
+
 ## Run it locally
 
 You need Java 25 and [Ollama](https://ollama.com).
