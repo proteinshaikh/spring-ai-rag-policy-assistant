@@ -1,8 +1,10 @@
 package com.zeeshan.policy;
 
 import jakarta.servlet.http.HttpServletRequest;
+
 import java.util.List;
 import java.util.Optional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -20,10 +22,17 @@ class PolicyController {
 
     private static final Logger log = LoggerFactory.getLogger(PolicyController.class);
 
-    /** The browser remembers the chat and sends the last questions along. The server keeps nothing. */
-    record Question(String text, List<String> previous) {}
-    record PolicyAnswer(String answer) {}
-    record Problem(String message) {}
+    /**
+     * The browser remembers the chat and sends the last questions along. The server keeps nothing.
+     */
+    record Question(String text, List<String> previous) {
+    }
+
+    record PolicyAnswer(String answer) {
+    }
+
+    record Problem(String message) {
+    }
 
     private final ChatClient chatClient;
     private final QuestionAnswerAdvisor advisor;
@@ -35,10 +44,10 @@ class PolicyController {
     private final int maxQuestionLength;
 
     PolicyController(ChatClient chatClient, VectorStore vectorStore, PolicyLoader policyLoader,
-            RateLimiter rateLimiter, BankingDesk desk, IntentClassifier classifier,
-            FollowUpRewriter rewriter,
-            @Value("${app.similarity-threshold}") double similarityThreshold,
-            @Value("${app.max-question-length}") int maxQuestionLength) {
+                     RateLimiter rateLimiter, BankingDesk desk, IntentClassifier classifier,
+                     FollowUpRewriter rewriter,
+                     @Value("${app.similarity-threshold}") double similarityThreshold,
+                     @Value("${app.max-question-length}") int maxQuestionLength) {
         this.chatClient = chatClient;
         this.policyLoader = policyLoader;
         this.rateLimiter = rateLimiter;
@@ -75,7 +84,8 @@ class PolicyController {
                 return problem(HttpStatus.TOO_MANY_REQUESTS,
                         "The assistant has reached its limit for today. Please come back tomorrow.");
             }
-            case ALLOWED -> { }
+            case ALLOWED -> {
+            }
         }
         try {
             return ResponseEntity.ok(askModel(text, previous));
@@ -87,7 +97,9 @@ class PolicyController {
         }
     }
 
-    /** Empty when only the AI model can answer. */
+    /**
+     * Empty when only the AI model can answer.
+     */
     private Optional<Answer> quickAnswer(String text, List<String> previous) {
         var known = IntentMatcher.match(text)
                 .or(() -> desk.isOnlyAPeriod(text) ? Optional.of(FollowUp.topicForPeriod(previous)) : Optional.empty());

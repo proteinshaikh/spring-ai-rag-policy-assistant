@@ -18,9 +18,12 @@ final class AnswerCheck {
 
     private static final Pattern NUMBER = Pattern.compile("\\d+(?:,\\d{3})*(?:\\.\\d+)?");
 
-    private AnswerCheck() {}
+    private AnswerCheck() {
+    }
 
-    /** The rules are ordered best match first. */
+    /**
+     * The rules are ordered best match first.
+     */
     static String verified(String question, String answer, List<String> rules) {
         if (rules.isEmpty()) {
             return UNKNOWN;
@@ -33,7 +36,9 @@ final class AnswerCheck {
         return "Our policy says: " + withoutTitle(rules.getFirst());
     }
 
-    /** Removes the title that PolicyLoader puts in front of each rule, such as "Personal loan policy." */
+    /**
+     * Removes the title that PolicyLoader puts in front of each rule, such as "Personal loan policy."
+     */
     private static String withoutTitle(String text) {
         return text.replaceFirst("^[A-Z][a-z ]+ policy\\. ", "");
     }

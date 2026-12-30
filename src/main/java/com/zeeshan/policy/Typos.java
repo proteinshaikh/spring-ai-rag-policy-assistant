@@ -1,9 +1,12 @@
 package com.zeeshan.policy;
 
-/** Forgives small spelling mistakes: "creadit" is close to "credit", "statments" to "statement". */
+/**
+ * Forgives small spelling mistakes: "creadit" is close to "credit", "statments" to "statement".
+ */
 final class Typos {
 
-    private Typos() {}
+    private Typos() {
+    }
 
     static boolean close(String typed, String word) {
         return within(typed, word) || typed.length() > 4 && typed.endsWith("s")
@@ -20,7 +23,9 @@ final class Typos {
                 || typed.charAt(0) == word.charAt(0) && Math.abs(typed.length() - word.length()) <= allowed && distance(typed, word) <= allowed;
     }
 
-    /** Number of letters to add, remove, replace or swap to turn a into b. */
+    /**
+     * Number of letters to add, remove, replace or swap to turn a into b.
+     */
     static int distance(String a, String b) {
         int[][] d = new int[a.length() + 1][b.length() + 1];
         for (int i = 0; i <= a.length(); i++) d[i][0] = i;

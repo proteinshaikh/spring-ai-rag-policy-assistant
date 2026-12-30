@@ -3,7 +3,9 @@ package com.zeeshan.policy;
 import java.util.List;
 import java.util.Set;
 
-/** Decides, without AI, whether a message only makes sense together with the questions before it. */
+/**
+ * Decides, without AI, whether a message only makes sense together with the questions before it.
+ */
 final class FollowUp {
 
     private static final int MAX_PREVIOUS = 3;
@@ -17,7 +19,8 @@ final class FollowUp {
 
     private static final Set<String> PERSON = Set.of("she", "he", "her", "his", "him");
 
-    private FollowUp() {}
+    private FollowUp() {
+    }
 
     static boolean needsContext(String text) {
         var words = words(text);
@@ -25,7 +28,9 @@ final class FollowUp {
         return words.size() <= 6 || words.stream().anyMatch(POINTERS::contains);
     }
 
-    /** "What is her email?" After a question about the manager, that is the person meant. */
+    /**
+     * "What is her email?" After a question about the manager, that is the person meant.
+     */
     static boolean meansManager(String text, List<String> previous) {
         return needsContext(text) && words(text).stream().anyMatch(PERSON::contains)
                 && previous.stream().anyMatch(q -> IntentMatcher.match(q).orElse(null) == Intent.MANAGER);
@@ -55,7 +60,9 @@ final class FollowUp {
         return List.of(Spelling.fix(text).toLowerCase().replaceAll("[^a-z]+", " ").strip().split(" "));
     }
 
-    /** "what about last year?" keeps the topic of the last question that had one. */
+    /**
+     * "what about last year?" keeps the topic of the last question that had one.
+     */
     static Intent topicForPeriod(List<String> previous) {
         for (var question : previous.reversed()) {
             var intent = IntentMatcher.match(question);
@@ -67,7 +74,9 @@ final class FollowUp {
         return Intent.STATEMENT;
     }
 
-    /** The browser sends this list, so do not trust its size. Keeps the newest questions. */
+    /**
+     * The browser sends this list, so do not trust its size. Keeps the newest questions.
+     */
     static List<String> recent(List<String> previous, int maxLength) {
         if (previous == null) return List.of();
         var usable = previous.stream()

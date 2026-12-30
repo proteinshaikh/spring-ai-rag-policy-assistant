@@ -26,17 +26,19 @@ final class DateRangeParser {
 
     private static final Pattern DATE = Pattern.compile(
             "\\b(?<iso>(\\d{4})-(\\d{1,2})-(\\d{1,2}))\\b"
-            + "|\\b(?<dmy>(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4}|\\d{2}))\\b"
-            + "|\\b(?<dayMonth>(\\d{1,2}) (?:of )?" + MONTH + "(?:[ ,]+" + YEAR + ")?)\\b"
-            + "|\\b(?<monthDay>" + MONTH + " (\\d{1,2})\\b(?:[ ,]+" + YEAR + ")?)\\b"
-            + "|\\b(?<month>" + MONTH + "(?:[ ,]+" + YEAR + ")?)\\b");
+                    + "|\\b(?<dmy>(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4}|\\d{2}))\\b"
+                    + "|\\b(?<dayMonth>(\\d{1,2}) (?:of )?" + MONTH + "(?:[ ,]+" + YEAR + ")?)\\b"
+                    + "|\\b(?<monthDay>" + MONTH + " (\\d{1,2})\\b(?:[ ,]+" + YEAR + ")?)\\b"
+                    + "|\\b(?<month>" + MONTH + "(?:[ ,]+" + YEAR + ")?)\\b");
     private static final Pattern LAST_N = Pattern.compile(
             "\\b(?:last|past|previous) (\\d{1,3}) (day|week|month|year)s?\\b");
     private static final Pattern ONE_PERIOD = Pattern.compile(
             "\\b(last|past|previous|this|current) (week|month|year)\\b");
     private static final Pattern YEAR_ONLY = Pattern.compile("\\b" + YEAR + "\\b");
 
-    /** A date as typed. The day and the year may be missing. */
+    /**
+     * A date as typed. The day and the year may be missing.
+     */
     private record Part(Integer day, int month, Integer year) {
         LocalDate first(int inYear) {
             return LocalDate.of(inYear, month, day == null ? 1 : day);
@@ -47,7 +49,8 @@ final class DateRangeParser {
         }
     }
 
-    private DateRangeParser() {}
+    private DateRangeParser() {
+    }
 
     static Optional<DateRange> parse(String input, LocalDate today) {
         var text = tidy(input);
@@ -164,7 +167,9 @@ final class DateRangeParser {
         return MONTHS.indexOf(name) + 1;
     }
 
-    /** Lower case, "9june" becomes "9 june", "3rd" becomes "3", and "febuary" becomes "february". */
+    /**
+     * Lower case, "9june" becomes "9 june", "3rd" becomes "3", and "febuary" becomes "february".
+     */
     private static String tidy(String input) {
         var text = input.toLowerCase()
                 .replaceAll("(\\d)\\s*(st|nd|rd|th)\\b", "$1")

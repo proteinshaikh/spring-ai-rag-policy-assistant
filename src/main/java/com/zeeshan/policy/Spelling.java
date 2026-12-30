@@ -12,7 +12,9 @@ import java.util.Set;
  */
 final class Spelling {
 
-    /** Words a mistake can be repaired to. */
+    /**
+     * Words a mistake can be repaired to.
+     */
     private static final Set<String> BANK_WORDS = words("""
             account activity agent apply available avoid balance bill block borrow branch card cash certificate
             charge cheque close complaint contact cost credit customer date deadline debit details document
@@ -25,7 +27,9 @@ final class Spelling {
             how much till what when where which want need show female male
             """);
 
-    /** Correct words that look like a bank word, such as "change" and "charge". Never repaired. */
+    /**
+     * Correct words that look like a bank word, such as "change" and "charge". Never repaired.
+     */
     private static final Set<String> OTHER_WORDS = words("""
             a about above add address after again age ago all also always am an and any app are area ask at atm away
             back bad bank be because been before best better big book both boy bring broke brother but buy by call
@@ -56,7 +60,8 @@ final class Spelling {
             Map.entry("sal", "salary"), Map.entry("wen", "when"), Map.entry("wat", "what"),
             Map.entry("hw", "how"), Map.entry("u", "you"), Map.entry("ur", "your"), Map.entry("pls", "please"));
 
-    private Spelling() {}
+    private Spelling() {
+    }
 
     static String fix(String text) {
         // Cut at the edges of words, so digits and punctuation stay as they are.
@@ -74,7 +79,9 @@ final class Spelling {
         return String.join("", parts);
     }
 
-    /** "tillw hen", "store stoday" or "state ment". Returns null when there is nothing to repair. */
+    /**
+     * "tillw hen", "store stoday" or "state ment". Returns null when there is nothing to repair.
+     */
     private static String fixSpace(String first, String second) {
         if (!isWord(first) || !isWord(second) || known(first) && known(second)) return null;
         var joined = (first + second).toLowerCase();
@@ -104,7 +111,9 @@ final class Spelling {
         return best;
     }
 
-    /** "duedate" becomes "due date". Both parts need three letters, to avoid accidents. */
+    /**
+     * "duedate" becomes "due date". Both parts need three letters, to avoid accidents.
+     */
     private static String split(String joined) {
         for (int i = 3; i <= joined.length() - 3; i++) {
             var left = joined.substring(0, i);

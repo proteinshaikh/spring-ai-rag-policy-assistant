@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+
 import org.openpdf.text.Document;
 import org.openpdf.text.Element;
 import org.openpdf.text.Font;
@@ -18,7 +19,9 @@ import org.openpdf.text.pdf.PdfPCell;
 import org.openpdf.text.pdf.PdfPTable;
 import org.openpdf.text.pdf.PdfWriter;
 
-/** Draws a statement as a PDF. */
+/**
+ * Draws a statement as a PDF.
+ */
 final class StatementPdf {
 
     private static final Color NAVY = new Color(0x0F2540);
@@ -26,7 +29,8 @@ final class StatementPdf {
     private static final Color LINE = new Color(0xD9E0E9);
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
 
-    private StatementPdf() {}
+    private StatementPdf() {
+    }
 
     static byte[] write(DemoBank.Account account, DateRange range, BigDecimal opening, List<DemoBank.Transaction> items) {
         var out = new ByteArrayOutputStream();
@@ -47,7 +51,7 @@ final class StatementPdf {
         about.setSpacingAfter(14);
         document.add(about);
 
-        var table = new PdfPTable(new float[] {17, 43, 20, 20});
+        var table = new PdfPTable(new float[]{17, 43, 20, 20});
         table.setWidthPercentage(100);
         table.setHeaderRows(1); // repeated on every page
         for (var title : List.of("Date", "Description", "Amount (AED)", "Balance (AED)")) {

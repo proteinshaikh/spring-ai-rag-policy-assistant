@@ -9,7 +9,8 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 class HealthController {
 
-    record Health(String status) {}
+    record Health(String status) {
+    }
 
     @GetMapping("/health")
     Health health() {

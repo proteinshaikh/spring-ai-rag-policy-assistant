@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -16,7 +17,7 @@ import org.springframework.stereotype.Component;
 @Component
 class RateLimiter {
 
-    enum Result { ALLOWED, VISITOR_LIMIT, DAILY_LIMIT }
+    enum Result {ALLOWED, VISITOR_LIMIT, DAILY_LIMIT}
 
     private final boolean enabled;
     private final int perVisitorPerMinute;
@@ -30,8 +31,8 @@ class RateLimiter {
 
     @Autowired
     RateLimiter(@Value("${app.rate-limit.enabled}") boolean enabled,
-            @Value("${app.rate-limit.per-visitor-per-minute:5}") int perVisitorPerMinute,
-            @Value("${app.rate-limit.total-per-day:200}") int totalPerDay) {
+                @Value("${app.rate-limit.per-visitor-per-minute:5}") int perVisitorPerMinute,
+                @Value("${app.rate-limit.total-per-day:200}") int totalPerDay) {
         this(enabled, perVisitorPerMinute, totalPerDay, Clock.systemUTC());
     }
 

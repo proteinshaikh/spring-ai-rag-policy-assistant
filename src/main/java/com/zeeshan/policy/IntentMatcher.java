@@ -75,7 +75,9 @@ final class IntentMatcher {
                 || has("credit") && has("available", "left");
     }
 
-    /** "I went to these stores today, how much did I spend and in how many shops?" */
+    /**
+     * "I went to these stores today, how much did I spend and in how many shops?"
+     */
     private boolean asksAboutShops(boolean rule) {
         boolean spent = has("spend", "spent", "swipe", "swiped");
         boolean shops = has("shop", "shops", "store", "stores", "shopping", "mall");

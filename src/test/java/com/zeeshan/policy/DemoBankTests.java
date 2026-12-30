@@ -3,9 +3,11 @@ package com.zeeshan.policy;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.zeeshan.policy.DemoBank.Account;
+
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -38,7 +40,7 @@ class DemoBankTests {
 
     @Test
     void statementWithoutUsableDatesAsksForThem() {
-        for (var text : new String[] {"statement", "statement 31 feb 2021", "statement 2015", "statement 2030"}) {
+        for (var text : new String[]{"statement", "statement 31 feb 2021", "statement 2015", "statement 2030"}) {
             assertThat(desk.answer(Intent.STATEMENT, text).card()).isInstanceOf(Card.StatementForm.class);
         }
     }
@@ -88,7 +90,7 @@ class DemoBankTests {
 
     @Test
     void managerGenderIsAnswered() {
-        for (var text : new String[] {"she is male or female", "relationship manager geneder"}) {
+        for (var text : new String[]{"she is male or female", "relationship manager geneder"}) {
             assertThat(desk.answer(Intent.MANAGER, text).answer()).contains("is a woman");
         }
         assertThat(desk.answer(Intent.MANAGER, "who is my manager").answer()).doesNotContain("is a woman");

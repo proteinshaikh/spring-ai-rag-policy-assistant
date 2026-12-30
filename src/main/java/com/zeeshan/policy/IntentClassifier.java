@@ -2,6 +2,7 @@ package com.zeeshan.policy;
 
 import java.util.Arrays;
 import java.util.stream.Collectors;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -21,10 +22,11 @@ class IntentClassifier {
             A question about how, when, where or whether something can be done is POLICY.
             Anything unclear or not about banking is also POLICY.
             """ + Arrays.stream(Intent.values())
-                    .map(i -> i + ": the customer wants to " + i.description)
-                    .collect(Collectors.joining("\n"));
+            .map(i -> i + ": the customer wants to " + i.description)
+            .collect(Collectors.joining("\n"));
 
-    record Choice(Intent intent) {}
+    record Choice(Intent intent) {
+    }
 
     private final ChatClient chatClient;
 

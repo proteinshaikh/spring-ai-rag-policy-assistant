@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
@@ -29,7 +30,7 @@ class PolicyLoader {
     private boolean loaded;
 
     PolicyLoader(VectorStore vectorStore,
-            @Value("classpath:policies/*.txt") Resource[] files) throws IOException {
+                 @Value("classpath:policies/*.txt") Resource[] files) throws IOException {
         this.vectorStore = vectorStore;
         for (Resource file : files) {
             // The first line is the title. Every other line is one rule and becomes one chunk,

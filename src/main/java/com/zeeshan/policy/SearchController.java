@@ -1,6 +1,7 @@
 package com.zeeshan.policy;
 
 import java.util.List;
+
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
@@ -11,7 +12,8 @@ import org.springframework.web.bind.annotation.*;
 @ConditionalOnBooleanProperty("app.search-enabled")
 class SearchController {
 
-    record Match(String source, Double score, String text) {}
+    record Match(String source, Double score, String text) {
+    }
 
     private final VectorStore vectorStore;
     private final PolicyLoader policyLoader;

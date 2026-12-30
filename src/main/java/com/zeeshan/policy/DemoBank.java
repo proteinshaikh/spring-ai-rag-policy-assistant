@@ -10,6 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -27,11 +28,17 @@ class DemoBank {
     static final BigDecimal CARD_LIMIT = new BigDecimal("40000.00");
     static final BigDecimal CARD_OUTSTANDING = new BigDecimal("6240.75");
 
-    /** Money in is positive, money out is negative. */
-    record Transaction(LocalDate date, String description, String category, BigDecimal amount, BigDecimal balance) {}
+    /**
+     * Money in is positive, money out is negative.
+     */
+    record Transaction(LocalDate date, String description, String category, BigDecimal amount, BigDecimal balance) {
+    }
 
-    /** A card payment in a shop. */
-    record Purchase(LocalDate date, String shop, boolean credit, BigDecimal amount) {}
+    /**
+     * A card payment in a shop.
+     */
+    record Purchase(LocalDate date, String shop, boolean credit, BigDecimal amount) {
+    }
 
     // "AE00" can never be a valid IBAN, so these cannot match a real account.
     enum Account {
@@ -49,7 +56,8 @@ class DemoBank {
         }
     }
 
-    private record History(LocalDate day, List<Transaction> salary, List<Transaction> savings) {}
+    private record History(LocalDate day, List<Transaction> salary, List<Transaction> savings) {
+    }
 
     private static final List<String> GROCERIES = List.of("Corner Market", "Fresh Basket", "Palm Grocers");
     private static final List<String> DINING = List.of("Karak Corner", "Noodle House", "Olive Table");
@@ -77,7 +85,9 @@ class DemoBank {
         return LocalDate.now(clock);
     }
 
-    /** Oldest first. */
+    /**
+     * Oldest first.
+     */
     List<Transaction> transactions(Account account) {
         var current = history;
         if (current == null || !current.day().equals(today())) {
@@ -147,13 +157,13 @@ class DemoBank {
             add(salary, month.atDay(5), "Electricity and water", "Bills", -spend(random, 350, 650));
             add(salary, month.atDay(7), "Mobile and internet", "Bills", -389);
             add(salary, month.atDay(10), "Credit card payment", "Credit card", -spend(random, 1_200, 2_400));
-            for (int day : new int[] {4, 11, 18, 26}) {
+            for (int day : new int[]{4, 11, 18, 26}) {
                 add(salary, month.atDay(day), pick(random, GROCERIES), "Groceries", -spend(random, 120, 450));
             }
-            for (int day : new int[] {9, 16, 27}) {
+            for (int day : new int[]{9, 16, 27}) {
                 add(salary, month.atDay(day), pick(random, DINING), "Dining", -spend(random, 45, 240));
             }
-            for (int day : new int[] {8, 21}) {
+            for (int day : new int[]{8, 21}) {
                 add(salary, month.atDay(day), pick(random, TRANSPORT), "Transport", -spend(random, 60, 200));
             }
             add(salary, month.atDay(14), "ATM withdrawal", "Cash", -500);

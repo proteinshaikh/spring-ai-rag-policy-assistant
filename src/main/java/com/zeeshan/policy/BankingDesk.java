@@ -2,6 +2,7 @@ package com.zeeshan.policy;
 
 import com.zeeshan.policy.DemoBank.Account;
 import com.zeeshan.policy.DemoBank.Transaction;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DateTimeException;
@@ -12,9 +13,12 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Component;
 
-/** Answers requests about the customer's own accounts. Plain code: no AI model sees this data. */
+/**
+ * Answers requests about the customer's own accounts. Plain code: no AI model sees this data.
+ */
 @Component
 class BankingDesk {
 
@@ -36,7 +40,9 @@ class BankingDesk {
         this.bank = bank;
     }
 
-    /** True when the message is only a period, for example the reply to "Which dates?". */
+    /**
+     * True when the message is only a period, for example the reply to "Which dates?".
+     */
     boolean isOnlyAPeriod(String text) {
         if (ONLY_A_DAY.matcher(text.strip()).matches()) return true;
         try {

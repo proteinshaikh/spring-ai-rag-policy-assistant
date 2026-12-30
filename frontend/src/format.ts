@@ -1,6 +1,6 @@
-const money = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const whole = new Intl.NumberFormat('en', { maximumFractionDigits: 0 })
-const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const money = new Intl.NumberFormat('en', {minimumFractionDigits: 2, maximumFractionDigits: 2})
+const whole = new Intl.NumberFormat('en', {maximumFractionDigits: 0})
+const day = new Intl.DateTimeFormat('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'})
 
 export const formatMoney = (amount: number) => `${money.format(amount)} AED`
 export const formatWhole = (amount: number) => `${whole.format(amount)} AED`

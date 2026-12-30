@@ -1,6 +1,7 @@
 package com.zeeshan.policy;
 
 import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -22,7 +23,7 @@ class FollowUpRewriter {
             Replace words like she, it or that with what they refer to. Use the latest earlier question that fits.
             If the new message is about something else, return it unchanged.
             Never answer it. Never add facts, names or numbers.
-
+            
             Examples:
             Earlier: who is my relationship manager | New: what is her email | Result: what is my relationship manager's email
             Earlier: can I repay my loan early | New: what is the fee | Result: what is the fee to repay my loan early
@@ -30,7 +31,8 @@ class FollowUpRewriter {
             Earlier: show my balance | New: who won the football | Result: who won the football
             """;
 
-    record FullQuestion(String question) {}
+    record FullQuestion(String question) {
+    }
 
     private final ChatClient chatClient;
 

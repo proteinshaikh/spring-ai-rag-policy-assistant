@@ -8,6 +8,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+
 import org.junit.jupiter.api.Test;
 
 class RateLimiterTests {
@@ -44,10 +45,23 @@ class RateLimiterTests {
     private static class TestClock extends Clock {
         private Instant now = Instant.parse("2026-01-01T10:00:00Z");
 
-        void advance(Duration time) { now = now.plus(time); }
+        void advance(Duration time) {
+            now = now.plus(time);
+        }
 
-        @Override public Instant instant() { return now; }
-        @Override public ZoneId getZone() { return ZoneOffset.UTC; }
-        @Override public Clock withZone(ZoneId zone) { return this; }
+        @Override
+        public Instant instant() {
+            return now;
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
     }
 }

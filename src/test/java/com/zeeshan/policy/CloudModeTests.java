@@ -30,9 +30,12 @@ import org.springframework.test.web.servlet.ResultActions;
 @AutoConfigureMockMvc
 class CloudModeTests {
 
-    @Autowired ApplicationContext context;
-    @Autowired MockMvc mvc;
-    @MockitoBean PolicyLoader policyLoader;
+    @Autowired
+    ApplicationContext context;
+    @Autowired
+    MockMvc mvc;
+    @MockitoBean
+    PolicyLoader policyLoader;
 
     // Every question fails here, as if Gemini were down. No real call is made.
     @BeforeEach

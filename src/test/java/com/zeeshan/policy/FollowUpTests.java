@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.Arrays;
 import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -26,9 +27,12 @@ import org.springframework.test.web.servlet.ResultActions;
 @AutoConfigureMockMvc
 class FollowUpTests {
 
-    @Autowired MockMvc mvc;
-    @MockitoBean PolicyLoader policyLoader; // no call to Ollama
-    @MockitoBean FollowUpRewriter rewriter;
+    @Autowired
+    MockMvc mvc;
+    @MockitoBean
+    PolicyLoader policyLoader; // no call to Ollama
+    @MockitoBean
+    FollowUpRewriter rewriter;
 
     @ParameterizedTest
     @ValueSource(strings = {"what is her email", "what is the fee", "how long does it take", "why"})
@@ -94,7 +98,7 @@ class FollowUpTests {
 
     private ResultActions ask(String text, String previous) throws Exception {
         return mvc.perform(post("/ask").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"text\":\"" + text + "\",\"previous\":[\"" + previous + "\"]}"))
+                        .content("{\"text\":\"" + text + "\",\"previous\":[\"" + previous + "\"]}"))
                 .andExpect(status().isOk());
     }
 }

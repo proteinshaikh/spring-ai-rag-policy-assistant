@@ -15,8 +15,10 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @SpringBootTest
 class LocalModeTests {
 
-    @Autowired ApplicationContext context;
-    @MockitoBean PolicyLoader policyLoader; // no call to Ollama
+    @Autowired
+    ApplicationContext context;
+    @MockitoBean
+    PolicyLoader policyLoader; // no call to Ollama
 
     @Test
     void onlyOllamaIsActive() {

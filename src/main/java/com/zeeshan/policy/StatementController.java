@@ -1,9 +1,11 @@
 package com.zeeshan.policy;
 
 import com.zeeshan.policy.DemoBank.Account;
+
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
+
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -19,7 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 class StatementController {
 
-    enum Format { pdf, csv }
+    enum Format {pdf, csv}
 
     private final DemoBank bank;
     private final BankingDesk desk;
@@ -31,8 +33,8 @@ class StatementController {
 
     @GetMapping("/statements")
     ResponseEntity<byte[]> download(@RequestParam(defaultValue = "SALARY") Account account,
-            @RequestParam LocalDate from, @RequestParam LocalDate to,
-            @RequestParam(defaultValue = "pdf") Format format) {
+                                    @RequestParam LocalDate from, @RequestParam LocalDate to,
+                                    @RequestParam(defaultValue = "pdf") Format format) {
         var range = desk.clamp(new DateRange(from, to));
         if (range.from().isAfter(range.to())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No records for this period");

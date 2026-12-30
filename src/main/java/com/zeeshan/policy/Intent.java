@@ -1,6 +1,8 @@
 package com.zeeshan.policy;
 
-/** What the customer wants. POLICY means: answer from the policy documents with RAG. */
+/**
+ * What the customer wants. POLICY means: answer from the policy documents with RAG.
+ */
 enum Intent {
     BALANCE("see how much money they have, or whether they are short of money"),
     STATEMENT("get or download an account statement"),

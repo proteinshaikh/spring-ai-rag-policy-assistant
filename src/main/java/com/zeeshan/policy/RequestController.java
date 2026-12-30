@@ -1,14 +1,20 @@
 package com.zeeshan.policy;
 
 import java.util.concurrent.ThreadLocalRandom;
+
 import org.springframework.web.bind.annotation.*;
 
-/** Handles the buttons, such as "Apply". A real bank would call its own system here. */
+/**
+ * Handles the buttons, such as "Apply". A real bank would call its own system here.
+ */
 @RestController
 class RequestController {
 
-    record BankRequest(Card.RequestType type) {}
-    record Receipt(String reference, String message) {}
+    record BankRequest(Card.RequestType type) {
+    }
+
+    record Receipt(String reference, String message) {
+    }
 
     @PostMapping("/requests")
     Receipt create(@RequestBody BankRequest request) {
